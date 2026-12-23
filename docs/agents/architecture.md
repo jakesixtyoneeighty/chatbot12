@@ -21,8 +21,9 @@ The shell displays [the greeting](../../components/chat/greeting.tsx) for an emp
 
 1. Client submits a chat message to `POST` in `app/(chat)/api/chat/route.ts`.
 2. The route validates the request body (`app/(chat)/api/chat/schema.ts`), checks BotID (`checkBotId`), IP rate limits (`lib/ratelimit.ts`), and user session/entitlements (`auth()`).
-3. Geolocation hints are extracted via `@vercel/functions` (`geolocation`) and passed as `requestHints` to `systemPrompt({ requestHints, supportsTools })` in `lib/ai/prompts.ts`, which composes `regularPrompt` (the Mojo persona, host of Mojo’s Vibe House), request origin hints, and (when `supportsTools` is true) `artifactsPrompt`.
-4. `streamText` in `app/(chat)/api/chat/route.ts` streams the response using `getLanguageModel(chatModel)` with tools (`getWeather`, `createDocument`, `editDocument`, `updateDocument`, `requestSuggestions`) and persists messages/chats to Postgres via `lib/db/queries.ts`.
+3. [The chat route](../../app/(chat)/api/chat/route.ts) passes geolocation hints to [systemPrompt](../../lib/ai/prompts.ts), which adds the UTC date, search and citation guidance, and artifact rules to Mojo’s persona. [Model capabilities](../../lib/ai/models.ts) control reasoning display and image attachments. Every selectable model gets the same tools even if the metadata request fails.
+4. `streamText` sends [the shared tools](../../lib/ai/tools/basic.ts) and the session-bound document tools (`createDocument`, `editDocument`, `updateDocument`, `requestSuggestions`) to the selected model. Arithmetic and local time run on the server. Weather uses Open-Meteo. [Perplexity Search](https://vercel.com/ai-gateway/models/perplexity/search) runs through AI Gateway with the existing Gateway credentials and incurs search usage charges. Search defaults are five results and 3,500 total tokens.
+5. The chat route persists message parts via [the database queries](../../lib/db/queries.ts). [The message renderer](../../components/chat/message.tsx) displays tool progress and results, including [expandable web sources](../../components/chat/web-search.tsx) on streamed and reloaded messages.
 
 ## Storage, Auth, External Services & Deployment
 

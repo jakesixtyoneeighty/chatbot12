@@ -18,14 +18,14 @@ import {
   allowedModelIds,
   chatModels,
   DEFAULT_CHAT_MODEL,
-  getCapabilities,
   getModelAvailability,
+  getModelCapabilities,
 } from "@/lib/ai/models";
 import { type RequestHints, systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
+import { basicTools } from "@/lib/ai/tools/basic";
 import { createDocument } from "@/lib/ai/tools/create-document";
 import { editDocument } from "@/lib/ai/tools/edit-document";
-import { getWeather } from "@/lib/ai/tools/get-weather";
 import { requestSuggestions } from "@/lib/ai/tools/request-suggestions";
 import { updateDocument } from "@/lib/ai/tools/update-document";
 import { isProductionEnvironment } from "@/lib/constants";
@@ -193,10 +193,8 @@ export async function POST(request: Request) {
     }
 
     const modelConfig = chatModels.find((m) => m.id === chatModel);
-    const modelCapabilities = await getCapabilities();
-    const capabilities = modelCapabilities[chatModel];
-    const isReasoningModel = capabilities?.reasoning === true;
-    const supportsTools = capabilities?.tools === true;
+    const { reasoning: isReasoningModel } =
+      await getModelCapabilities(chatModel);
 
     const modelMessages = await convertToModelMessages(uiMessages);
 
@@ -271,17 +269,7 @@ export async function POST(request: Request) {
         };
 
         const result = streamText({
-          activeTools:
-            isReasoningModel && !supportsTools
-              ? []
-              : [
-                  "getWeather",
-                  "createDocument",
-                  "editDocument",
-                  "updateDocument",
-                  "requestSuggestions",
-                ],
-          instructions: systemPrompt({ requestHints, supportsTools }),
+          instructions: systemPrompt({ requestHints }),
           messages: modelMessages,
           model: getLanguageModel(chatModel),
           onAbort() {
@@ -312,13 +300,13 @@ export async function POST(request: Request) {
             isEnabled: isProductionEnvironment,
           },
           tools: {
+            ...basicTools,
             createDocument: createDocument({
               dataStream,
               modelId: chatModel,
               session,
             }),
             editDocument: editDocument({ dataStream, session }),
-            getWeather,
             requestSuggestions: requestSuggestions({
               dataStream,
               modelId: chatModel,

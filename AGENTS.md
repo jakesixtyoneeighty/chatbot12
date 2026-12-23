@@ -19,6 +19,10 @@ Run all commands from the repository root with `pnpm` (`pnpm@12.17.0` in `packag
 - `pnpm db:migrate` — Apply database migrations (`npx tsx lib/db/migrate.ts`).
 - `pnpm test` — Run Playwright E2E tests (`export PLAYWRIGHT=True && pnpm exec playwright test`, creates test accounts, so use a disposable migrated test database, the same `AUTH_SECRET` in Playwright and the app, and Playwright Chromium. The config starts or reuses a dev server on `PORT`).
 
+## Chat tools
+
+Every selectable model must support tool calling. Keep the [shared tools](lib/ai/tools/basic.ts) and session-bound document tools available across model changes. [The tool tests](tests/e2e/tools.test.ts) exercise each selection with a mock Gateway response.
+
 ## UI orientation
 
 Start in [ChatShell](components/chat/shell.tsx) for chat layout and [studio.css](app/studio.css) for the Mojo’s Vibe House interface (brand name, copy voice: Backstage/On Air sessions, Session Vault history, “New vibe”). The route pages render through the persistent chat layout. Keep the composer mounted when the greeting gives way to a thread. Check both themes, reduced motion and compact widths.

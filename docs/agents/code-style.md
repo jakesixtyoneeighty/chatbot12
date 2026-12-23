@@ -26,5 +26,6 @@
 
 - System/persona or tool prompt changes belong in `lib/ai/prompts.ts` (consumed by `app/(chat)/api/chat/route.ts` and `lib/ai/generate-title.ts`).
 - Model definitions and capability lookups belong in `lib/ai/models.ts`.
+- Register stateless chat tools in [basic.ts](../../lib/ai/tools/basic.ts). [ChatTools](../../lib/types.ts) infers their UI types. Keep tools requiring a session or stream writer in the chat route. Handle results and failures in [message.tsx](../../components/chat/message.tsx). Update [the mock stream](../../lib/ai/models.mock.ts) and [tool tests](../../tests/e2e/tools.test.ts) when the tool contract changes.
 - Database schema and queries belong in `lib/db/schema.ts` and `lib/db/queries.ts`.
 - Error types should reuse `ChatbotError` in `lib/errors.ts`.

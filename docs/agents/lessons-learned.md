@@ -11,3 +11,7 @@ A phone-width first load produced a React hydration error for the empty artifact
 ## Legacy guest sessions
 
 The former guest creation query inserted a generated username and password without setting `User.isAnonymous`. That column defaults to false in [the schema](../../lib/db/schema.ts). Checking the column alone would miss those accounts and previously issued session cookies. Keep [credential checks](../../app/(auth)/auth.ts) and the [shared registered-token check](../../app/(auth)/auth.config.ts) in sync. [The auth tests](../../tests/e2e/auth.test.ts) exercise a signed legacy cookie against the chat page, history API and session endpoint.
+
+## Tool availability during capability discovery
+
+An endpoint reporting reasoning without tool metadata used to make the chat route send an empty tool list. Failed discovery also suppressed the artifact instructions. Keep tool availability independent of [metadata discovery](../../lib/ai/models.ts) and pass the full tool registry to [the chat stream](../../app/(chat)/api/chat/route.ts). [The model selection tests](../../tests/e2e/tools.test.ts) check the tools received by the mock provider.

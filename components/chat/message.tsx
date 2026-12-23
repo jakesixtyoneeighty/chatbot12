@@ -21,6 +21,7 @@ import { MessageReasoning } from "./message-reasoning";
 import { Mojo, type MojoMood } from "./mojo";
 import { PreviewAttachment } from "./preview-attachment";
 import { Weather } from "./weather";
+import { WebSearch } from "./web-search";
 
 function WaitingText() {
   const { waitingStatus } = useDataStream();
@@ -199,6 +200,28 @@ const PurePreviewMessage = ({
       );
     }
 
+    if (type === "tool-perplexity_search") {
+      return (
+        <div className="text-muted-foreground text-sm" key={part.toolCallId}>
+          <WebSearch part={part} />
+        </div>
+      );
+    }
+
+    if (type === "tool-calculate" || type === "tool-getCurrentTime") {
+      const label = type === "tool-calculate" ? "Calculation" : "Local time";
+      const value =
+        type === "tool-calculate"
+          ? part.output?.result
+          : part.output?.localTime;
+      const failed = part.state === "output-error" || part.output?.error;
+      return (
+        <div className="text-muted-foreground text-sm" key={part.toolCallId}>
+          {label} {failed ? "unavailable" : (value ?? "…")}
+        </div>
+      );
+    }
+
     if (type === "tool-getWeather") {
       const { toolCallId, state } = part;
       const approvalId = (part as { approval?: { id: string } }).approval?.id;
@@ -208,6 +231,14 @@ const PurePreviewMessage = ({
           (part as { approval?: { approved?: boolean } }).approval?.approved ===
             false);
       const widthClass = "w-[min(100%,450px)]";
+
+      if (state === "output-available" && part.output?.error) {
+        return (
+          <div className="text-muted-foreground text-sm" key={toolCallId}>
+            Weather unavailable
+          </div>
+        );
+      }
 
       if (state === "output-available") {
         return (

@@ -78,47 +78,44 @@ export const chatModels: ChatModel[] = [
   },
 ];
 
+// Tool calling is required for the curated list. Gateway metadata only
+// supplements it with reasoning and attachment support.
+export async function getModelCapabilities(
+  modelId: string
+): Promise<ModelCapabilities> {
+  const fallback = { reasoning: false, tools: true, vision: false };
+  try {
+    const res = await fetch(
+      `https://ai-gateway.vercel.sh/v1/models/${modelId}/endpoints`,
+      { next: { revalidate: 86_400 }, signal: AbortSignal.timeout(3000) }
+    );
+    if (!res.ok) {
+      return fallback;
+    }
+
+    const { data } = await res.json();
+    return {
+      reasoning:
+        data?.endpoints?.some((endpoint: { supported_parameters?: string[] }) =>
+          endpoint.supported_parameters?.includes("reasoning")
+        ) ?? false,
+      tools: true,
+      vision: data?.architecture?.input_modalities?.includes("image") ?? false,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
 export async function getCapabilities(): Promise<
   Record<string, ModelCapabilities>
 > {
-  const results = await Promise.all(
-    chatModels.map(async (model) => {
-      try {
-        const res = await fetch(
-          `https://ai-gateway.vercel.sh/v1/models/${model.id}/endpoints`,
-          { next: { revalidate: 86_400 } }
-        );
-        if (!res.ok) {
-          return [model.id, { reasoning: false, tools: false, vision: false }];
-        }
-
-        const json = await res.json();
-        const endpoints = json.data?.endpoints ?? [];
-        const params = new Set(
-          endpoints.flatMap(
-            (e: { supported_parameters?: string[] }) =>
-              e.supported_parameters ?? []
-          )
-        );
-        const inputModalities = new Set(
-          json.data?.architecture?.input_modalities ?? []
-        );
-
-        return [
-          model.id,
-          {
-            reasoning: params.has("reasoning"),
-            tools: params.has("tools"),
-            vision: inputModalities.has("image"),
-          },
-        ];
-      } catch {
-        return [model.id, { reasoning: false, tools: false, vision: false }];
-      }
-    })
+  const entries = await Promise.all(
+    chatModels.map(
+      async ({ id }) => [id, await getModelCapabilities(id)] as const
+    )
   );
-
-  return Object.fromEntries(results);
+  return Object.fromEntries(entries);
 }
 
 export const isDemo = process.env.IS_DEMO === "1";

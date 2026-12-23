@@ -1,3 +1,4 @@
+import type { LanguageModelV3CallOptions } from "@ai-sdk/provider";
 import type { LanguageModel } from "ai";
 
 const mockResponses: Record<string, string> = {
@@ -37,13 +38,58 @@ const createMockModel = (): LanguageModel =>
       usage: mockUsage,
       warnings: [],
     }),
-    doStream: ({ prompt }: { prompt: unknown }) => {
-      const response = getResponseForPrompt(prompt);
+    doStream: ({ prompt, tools = [] }: LanguageModelV3CallOptions) => {
+      const lastMessage = prompt.at(-1);
+      const search =
+        lastMessage?.role === "user" &&
+        lastMessage.content.some(
+          (part) =>
+            part.type === "text" &&
+            part.text === "Search the web for a test source"
+        );
+      const searchTool = tools.find(
+        (item) =>
+          item.type === "provider" && item.id === "gateway.perplexity_search"
+      );
+      const response = search
+        ? tools.map((item) => item.name).join(", ")
+        : getResponseForPrompt(lastMessage);
       const words = response.split(" ");
 
       return {
         stream: new ReadableStream({
           async start(controller) {
+            if (search && searchTool) {
+              const call = {
+                toolCallId: crypto.randomUUID(),
+                toolName: searchTool.name,
+              };
+              controller.enqueue({
+                ...call,
+                input: JSON.stringify({ query: "test source" }),
+                providerExecuted: true,
+                type: "tool-call",
+              });
+              controller.enqueue({
+                ...call,
+                result: {
+                  id: "test-search",
+                  results: [
+                    {
+                      snippet: "Example",
+                      title: "Test source",
+                      url: "https://example.org/",
+                    },
+                    {
+                      snippet: "",
+                      title: "Unsafe source",
+                      url: "javascript:void(0)",
+                    },
+                  ],
+                },
+                type: "tool-result",
+              });
+            }
             controller.enqueue({ id: "t1", type: "text-start" });
             await words.reduce<Promise<void>>(async (previous, word) => {
               await previous;

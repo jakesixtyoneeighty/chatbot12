@@ -32,7 +32,7 @@
   - [Neon Serverless Postgres](https://vercel.com/marketplace/neon) for saving chat history and user data
   - [Vercel Blob](https://vercel.com/storage/blob) for efficient file storage
 - [Auth.js](https://authjs.dev)
-  - Simple and secure authentication
+  - Simple and secure authentication.
 
 ## Model Providers
 

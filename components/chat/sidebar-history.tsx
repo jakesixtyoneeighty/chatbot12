@@ -169,7 +169,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     return (
       <SidebarGroup className="group-data-[collapsible=icon]:hidden">
         <SidebarGroupContent>
-          <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-[13px] text-sidebar-foreground/60">
+          <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-[13px] text-muted-foreground">
             Login to save and revisit previous chats!
           </div>
         </SidebarGroupContent>
@@ -213,8 +213,8 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
           History
         </SidebarGroupLabel>
         <SidebarGroupContent>
-          <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-[13px] text-sidebar-foreground/60">
-            Your conversations will appear here once you start chatting!
+          <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-[13px] text-muted-foreground">
+            Your chats will appear here.
           </div>
         </SidebarGroupContent>
       </SidebarGroup>

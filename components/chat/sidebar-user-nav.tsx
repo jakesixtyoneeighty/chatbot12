@@ -82,11 +82,13 @@ export function SidebarUserNav({ user }: { user: User }) {
                 data-testid="user-nav-button"
               >
                 <div
-                  className="size-5 shrink-0 rounded-full ring-1 ring-sidebar-border/50"
+                  className="flex size-6 items-center justify-center shrink-0 rounded-full text-xs font-semibold text-white ring-1 ring-sidebar-border/50"
                   style={{
-                    background: `linear-gradient(135deg, oklch(0.35 0.08 ${emailToHue(user.email ?? "")}), oklch(0.25 0.05 ${emailToHue(user.email ?? "") + 40}))`,
+                    background: `linear-gradient(135deg, oklch(0.56 0.20 ${emailToHue(user.email ?? "")}), oklch(0.42 0.16 ${emailToHue(user.email ?? "") + 40}))`,
                   }}
-                />
+                >
+                  {isGuest ? "G" : user.email?.[0]?.toUpperCase()}
+                </div>
                 <span className="truncate text-[13px]" data-testid="user-email">
                   {isGuest ? "Guest" : user?.email}
                 </span>

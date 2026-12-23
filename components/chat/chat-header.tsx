@@ -1,11 +1,12 @@
 "use client";
 
-import { PanelLeftIcon } from "lucide-react";
+import { LockKeyhole, Moon, Plus, Sun } from "lucide-react";
 import Link from "next/link";
-import { memo } from "react";
-import { Button } from "@/components/ui/button";
-import { useSidebar } from "@/components/ui/sidebar";
-import { VercelIcon } from "./icons";
+import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
+import { memo, useCallback } from "react";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Wordmark } from "./mojo";
 import { VisibilitySelector, type VisibilityType } from "./visibility-selector";
 
 function PureChatHeader({
@@ -17,60 +18,48 @@ function PureChatHeader({
   selectedVisibilityType: VisibilityType;
   isReadonly: boolean;
 }) {
-  const { state, toggleSidebar, isMobile } = useSidebar();
-
-  if (state === "collapsed" && !isMobile) {
-    return null;
-  }
+  const isNew = usePathname() === "/";
+  const { resolvedTheme, setTheme } = useTheme();
+  const toggleTheme = useCallback(() => {
+    setTheme(resolvedTheme === "light" ? "dark" : "light");
+  }, [resolvedTheme, setTheme]);
 
   return (
-    <header className="sticky top-0 flex h-14 items-center gap-2 bg-sidebar px-3">
-      <Button
-        className="md:hidden"
-        onClick={toggleSidebar}
-        size="icon-sm"
-        variant="ghost"
-      >
-        <PanelLeftIcon className="size-4" />
-      </Button>
-
-      <Link
-        className="flex size-8 items-center justify-center rounded-lg md:hidden"
-        href="https://vercel.com/templates/next.js/chatbot"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        <VercelIcon size={14} />
+    <header className="studio-header">
+      <SidebarTrigger className="studio-icon" />
+      <span className="header-rule" />
+      <Link aria-label="Mojo home" href="/">
+        <Wordmark />
       </Link>
-
-      {!isReadonly && (
-        <VisibilitySelector
-          chatId={chatId}
-          selectedVisibilityType={selectedVisibilityType}
-        />
-      )}
-
-      <Button
-        asChild
-        className="hidden rounded-lg bg-foreground px-4 text-background hover:bg-foreground/90 md:ml-auto md:flex"
-      >
-        <Link
-          href="https://vercel.com/templates/next.js/chatbot"
-          rel="noopener noreferrer"
-          target="_blank"
+      <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+        {!isReadonly &&
+          (isNew ? (
+            <span className="private-label" title="New chats start private">
+              <LockKeyhole size={14} /> Private
+            </span>
+          ) : (
+            <VisibilitySelector
+              chatId={chatId}
+              selectedVisibilityType={selectedVisibilityType}
+            />
+          ))}
+        <button
+          aria-label="Toggle color theme"
+          className="studio-icon theme-button"
+          onClick={toggleTheme}
+          title="Toggle color theme"
+          type="button"
         >
-          <VercelIcon size={16} />
-          Deploy with Vercel
+          <Sun className="hidden dark:block" />
+          <Moon className="dark:hidden" />
+        </button>
+        <Link className="new-chat" href="/">
+          <Plus aria-hidden="true" size={18} />
+          <span>New chat</span>
         </Link>
-      </Button>
+      </div>
     </header>
   );
 }
 
-export const ChatHeader = memo(
-  PureChatHeader,
-  (prevProps, nextProps) =>
-    prevProps.chatId === nextProps.chatId &&
-    prevProps.selectedVisibilityType === nextProps.selectedVisibilityType &&
-    prevProps.isReadonly === nextProps.isReadonly
-);
+export const ChatHeader = memo(PureChatHeader);

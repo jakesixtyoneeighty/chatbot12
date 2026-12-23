@@ -1,0 +1,29 @@
+# Code Style & Conventions
+
+## Formatter & Linter
+
+- **Toolchain:** Biome (`@biomejs/biome` 2.5.2) configured through Ultracite (`ultracite` 7.8.4) in `biome.jsonc`.
+- **Indentation:** 2 spaces (`indentStyle: "space"`, `indentWidth: 2`).
+- **Excluded paths in `biome.jsonc`:** `components/ai-elements`, `components/elements`, `components/ui`, `lib/utils.ts`, `hooks/use-mobile.ts`.
+- **Checks:** Run `pnpm check` before finishing edits; `pnpm fix` auto-formats and applies safe fixes (also wired to `husky` + `lint-staged` in `package.json`).
+- **Additional project rules:** `.cursor/rules/ultracite.mdc` documents the full Ultracite conventions.
+
+## Representative Implementation & Test
+
+- **Prompt & AI config:** `lib/ai/prompts.ts` exports `regularPrompt`, `artifactsPrompt`, `systemPrompt`, `codePrompt`, `sheetPrompt`, `updateDocumentPrompt`, and `titlePrompt` as plain TypeScript template strings and typed helpers.
+- **API route:** `app/(chat)/api/chat/route.ts` demonstrates request validation (`zod`), auth/entitlement checks, `ChatbotError` (`lib/errors.ts`), and `streamText` wiring.
+- **E2E tests:** `tests/e2e/chat.test.ts` (Playwright) tests UI interactions using `data-testid` selectors (`multimodal-input`, `send-button`, `stop-button`, `suggested-actions`).
+- **Mock streams:** `tests/prompts/utils.ts` provides `getResponseChunksByPrompt` for deterministic `LanguageModelV3StreamPart[]` test streams.
+
+## Chat UI
+
+- Keep semantic light and dark tokens in [globals.css](../../app/globals.css) and workspace styles in [studio.css](../../app/studio.css). Use the chat container width for compact controls because the sidebar and document editor can reduce the space available independently of viewport width.
+- Reuse the [Mojo artwork and signal](../../components/chat/mojo.tsx) and the existing UI primitives. [SoundWave](../../components/chat/sound-wave.tsx) handles resizing, motion preferences and frame cleanup. New ambient effects should respect the same pause and reduced-motion states.
+- Keep keyboard and mobile checks in [the chat tests](../../tests/e2e/chat.test.ts). Use role and accessible name for new controls and retain existing test IDs.
+
+## Where New Code Belongs
+
+- System/persona or tool prompt changes belong in `lib/ai/prompts.ts` (consumed by `app/(chat)/api/chat/route.ts` and `lib/ai/generate-title.ts`).
+- Model definitions and capability lookups belong in `lib/ai/models.ts`.
+- Database schema and queries belong in `lib/db/schema.ts` and `lib/db/queries.ts`.
+- Error types should reuse `ChatbotError` in `lib/errors.ts`.

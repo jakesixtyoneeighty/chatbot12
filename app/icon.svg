@@ -1,0 +1,14 @@
+<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+  <rect fill="#100e1c" height="40" rx="11" width="40" />
+  <g
+    stroke-linecap="round"
+    stroke-width="4"
+    transform="translate(3.5 0) skewX(-10)"
+  >
+    <path d="M8 16v9" stroke="#ff7956" />
+    <path d="M14 10v20" stroke="#ff4c96" />
+    <path d="M20 14v13" stroke="#ca50fe" />
+    <path d="M26 8v24" stroke="#905aff" />
+    <path d="M32 14v11" stroke="#5eacff" />
+  </g>
+</svg>

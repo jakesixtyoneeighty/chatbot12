@@ -59,3 +59,54 @@ test.describe("Chat Input Features", () => {
     await expect(input).toContainText("Line 1");
   });
 });
+
+test.describe("Mojo studio", () => {
+  test("animation preference survives refresh", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Pause animations" }).click();
+    const resume = page.getByRole("button", { name: "Resume animations" });
+    await expect(resume).toBeVisible();
+    await page.reload();
+    await expect(resume).toBeVisible();
+    await expect(page.locator(".host .mojo")).toHaveCSS(
+      "animation-play-state",
+      "paused"
+    );
+    await resume.click();
+    await expect(page.locator(".host .mojo")).toHaveCSS(
+      "animation-play-state",
+      "running"
+    );
+  });
+
+  test("small screens keep the first and last slash commands within reach", async ({
+    page,
+  }) => {
+    const hydrationErrors: string[] = [];
+    page.on("pageerror", (error) => {
+      if (/hydration/i.test(error.message)) {
+        hydrationErrors.push(error.message);
+      }
+    });
+    await page.setViewportSize({ height: 630, width: 375 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const input = page.getByTestId("multimodal-input");
+    await expect(page.locator(".motion-control")).toBeHidden();
+    await input.fill("/");
+    await expect(page.getByRole("button", { name: /\/new/ })).toBeInViewport({
+      ratio: 1,
+    });
+    for (let step = 0; step < 6; step += 1) {
+      // biome-ignore lint/performance/noAwaitInLoops: Each keypress moves the selection made by the previous one.
+      await input.press("ArrowDown");
+    }
+    await expect(page.getByRole("button", { name: /\/purge/ })).toBeInViewport({
+      ratio: 1,
+    });
+    await input.press("Escape");
+    await expect(page.locator(".commands")).toBeHidden();
+    expect(hydrationErrors).toEqual([]);
+  });
+});

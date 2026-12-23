@@ -64,6 +64,7 @@ import {
   slashCommands,
 } from "./slash-commands";
 import { SuggestedActions } from "./suggested-actions";
+import { emitWavePulse, triggerVibeBurstFromElement } from "./vibe-fx";
 
 function setCookie(name: string, value: string) {
   const maxAge = 60 * 60 * 24 * 365;
@@ -87,6 +88,7 @@ function PureMultimodalInput({
   onModelChange,
   editingMessage,
   onCancelEdit,
+  onTypingPulse,
   isLoading,
 }: {
   chatId: string;
@@ -106,6 +108,7 @@ function PureMultimodalInput({
   onModelChange?: (modelId: string) => void;
   editingMessage?: ChatMessage | null;
   onCancelEdit?: () => void;
+  onTypingPulse?: () => void;
   isLoading?: boolean;
 }) {
   const router = useRouter();
@@ -151,6 +154,10 @@ function PureMultimodalInput({
       const val = event.target.value;
       setInput(val);
 
+      if (val.trim().length > 0) {
+        onTypingPulse?.();
+      }
+
       if (val.startsWith("/") && !val.includes(" ")) {
         setSlashOpen(true);
         setSlashQuery(val.slice(1));
@@ -159,7 +166,7 @@ function PureMultimodalInput({
         setSlashOpen(false);
       }
     },
-    [setInput]
+    [onTypingPulse, setInput]
   );
 
   const handleSlashSelect = useCallback(
@@ -226,6 +233,12 @@ function PureMultimodalInput({
   );
 
   const submitForm = useCallback(() => {
+    triggerVibeBurstFromElement(
+      document.querySelector("[data-testid='send-button']"),
+      "send"
+    );
+    emitWavePulse(1);
+
     window.history.pushState(
       {},
       "",
@@ -490,7 +503,10 @@ function PureMultimodalInput({
         ) : null}
       </div>
 
-      <PromptInput className="composer" onSubmit={handlePromptSubmit}>
+      <PromptInput
+        className="composer holo-surface"
+        onSubmit={handlePromptSubmit}
+      >
         {(attachments.length > 0 || uploadQueue.length > 0) && (
           <div
             className="flex w-full self-start flex-row gap-2 overflow-x-auto px-3 pt-3 no-scrollbar"

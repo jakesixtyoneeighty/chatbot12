@@ -5,6 +5,7 @@ import { CodeXml, Dices, Feather, Lightbulb } from "lucide-react";
 import { type MouseEvent, memo, useCallback } from "react";
 import { suggestions } from "@/lib/constants";
 import type { ChatMessage } from "@/lib/types";
+import { emitWavePulse, triggerVibeBurstFromElement } from "./vibe-fx";
 
 const icons = [Lightbulb, CodeXml, Feather, Dices];
 
@@ -15,6 +16,8 @@ export function PromptStarters({
 }) {
   const handleClick = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
+      triggerVibeBurstFromElement(event.currentTarget, "starter");
+      emitWavePulse(0.85);
       onSelect(event.currentTarget.value);
     },
     [onSelect]
@@ -25,7 +28,7 @@ export function PromptStarters({
         const Icon = icons[index];
         return (
           <button
-            className="starter"
+            className="starter holo-surface"
             key={label}
             onClick={handleClick}
             title={prompt}

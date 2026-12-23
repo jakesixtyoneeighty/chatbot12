@@ -117,7 +117,7 @@ export function DocumentPreview({
   }
 
   return (
-    <div className="relative w-full max-w-[450px] cursor-pointer">
+    <div className="relative w-full max-w-[450px] cursor-pointer holo-surface document-preview-card">
       <HitboxLayer
         hitboxRef={hitboxRef}
         result={result}

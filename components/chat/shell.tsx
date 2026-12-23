@@ -25,8 +25,12 @@ import { DataStreamHandler } from "./data-stream-handler";
 import { Greeting } from "./greeting";
 import { submitEditedMessage } from "./message-editor";
 import { Messages } from "./messages";
+import type { MojoMood } from "./mojo";
 import { MultimodalInput } from "./multimodal-input";
+import { SoundWave } from "./sound-wave";
 import { StudioFooter, useStudioMotion } from "./studio-footer";
+import { VibeBurst } from "./vibe-burst";
+import { emitWavePulse, useStudioFX } from "./vibe-fx";
 
 export function ChatShell() {
   const {
@@ -51,7 +55,12 @@ export function ChatShell() {
   } = useActiveChat();
 
   const { paused, toggleMotion } = useStudioMotion();
+  const studioRef = useRef<HTMLDivElement>(null);
+  useStudioFX(studioRef, paused);
+
   const isEmpty = !isLoading && messages.length === 0;
+  const [isTyping, setIsTyping] = useState(false);
+  const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [editingMessage, setEditingMessage] = useState<ChatMessage | null>(
     null
   );
@@ -60,7 +69,79 @@ export function ChatShell() {
   const { setArtifact } = useArtifact();
 
   const stopRef = useRef(stop);
-  stopRef.current = stop;
+  useEffect(() => {
+    stopRef.current = stop;
+  }, [stop]);
+
+  useEffect(
+    () => () => {
+      if (typingTimerRef.current) {
+        clearTimeout(typingTimerRef.current);
+      }
+    },
+    []
+  );
+
+  const handleTypingPulse = useCallback(() => {
+    setIsTyping(true);
+    emitWavePulse(0.42);
+    if (typingTimerRef.current) {
+      clearTimeout(typingTimerRef.current);
+    }
+    typingTimerRef.current = setTimeout(() => {
+      setIsTyping(false);
+      typingTimerRef.current = null;
+    }, 900);
+  }, []);
+
+  useEffect(() => {
+    if (status === "submitted" || status === "streaming") {
+      setIsTyping(false);
+      if (typingTimerRef.current) {
+        clearTimeout(typingTimerRef.current);
+        typingTimerRef.current = null;
+      }
+    }
+  }, [status]);
+
+  const lastMessage = messages.at(-1);
+  const streamingChars =
+    status === "streaming" && lastMessage?.role === "assistant"
+      ? lastMessage.parts.reduce(
+          (sum, part) =>
+            sum +
+            (part.type === "text" || part.type === "reasoning"
+              ? part.text.length
+              : 0),
+          0
+        )
+      : 0;
+
+  const prevStreamingCharsRef = useRef(0);
+  useEffect(() => {
+    if (status !== "streaming") {
+      prevStreamingCharsRef.current = 0;
+      return;
+    }
+    const delta = streamingChars - prevStreamingCharsRef.current;
+    prevStreamingCharsRef.current = streamingChars;
+    if (delta > 0) {
+      emitWavePulse(Math.min(1, 0.25 + delta / 36));
+    }
+  }, [status, streamingChars]);
+
+  const studioMood: MojoMood =
+    status === "error"
+      ? "error"
+      : status === "streaming"
+        ? "streaming"
+        : status === "submitted"
+          ? "thinking"
+          : isTyping
+            ? "typing"
+            : "idle";
+
+  const isStreamingActive = status === "streaming" || status === "submitted";
 
   const prevChatIdRef = useRef(chatId);
   useEffect(() => {
@@ -70,6 +151,7 @@ export function ChatShell() {
       setArtifact(initialArtifactData);
       setEditingMessage(null);
       setAttachments([]);
+      setIsTyping(false);
     }
   }, [chatId, setArtifact]);
 
@@ -122,17 +204,24 @@ export function ChatShell() {
             "studio flex min-w-0 flex-col bg-background transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
             isArtifactVisible ? "w-[40%]" : "w-full"
           )}
+          data-mood={studioMood}
           data-paused={paused}
+          data-streaming={isStreamingActive}
+          data-typing={isTyping}
+          ref={studioRef}
         >
           <ChatHeader
             chatId={chatId}
             isReadonly={isReadonly}
+            onToggleMotion={toggleMotion}
+            paused={paused}
             selectedVisibilityType={visibilityType}
+            showMotionControl={!isEmpty}
           />
 
           <div className={cn("workspace", isEmpty && "on-air")}>
             {isEmpty ? (
-              <Greeting paused={paused} />
+              <Greeting mood={studioMood} paused={paused} />
             ) : (
               <Messages
                 addToolApprovalResponse={addToolApprovalResponse}
@@ -150,6 +239,13 @@ export function ChatShell() {
             )}
 
             <div className="composer-dock">
+              {!isEmpty && !isReadonly ? (
+                <SoundWave
+                  activity={studioMood}
+                  paused={paused}
+                  variant="dock"
+                />
+              ) : null}
               {!isReadonly && (
                 <MultimodalInput
                   attachments={attachments}
@@ -160,6 +256,7 @@ export function ChatShell() {
                   messages={messages}
                   onCancelEdit={handleCancelEdit}
                   onModelChange={setCurrentModelId}
+                  onTypingPulse={handleTypingPulse}
                   selectedModelId={currentModelId}
                   sendMessage={
                     editingMessage ? handleSendEditedMessage : sendMessage
@@ -199,6 +296,7 @@ export function ChatShell() {
       </div>
 
       <DataStreamHandler />
+      <VibeBurst paused={paused} />
 
       <AlertDialog
         onOpenChange={setShowCreditCardAlert}

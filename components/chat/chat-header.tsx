@@ -7,16 +7,23 @@ import { useTheme } from "next-themes";
 import { memo, useCallback } from "react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Wordmark } from "./mojo";
+import { MotionControl } from "./studio-footer";
 import { VisibilitySelector, type VisibilityType } from "./visibility-selector";
 
 function PureChatHeader({
   chatId,
   selectedVisibilityType,
   isReadonly,
+  paused,
+  onToggleMotion,
+  showMotionControl = false,
 }: {
   chatId: string;
   selectedVisibilityType: VisibilityType;
   isReadonly: boolean;
+  paused?: boolean;
+  onToggleMotion?: () => void;
+  showMotionControl?: boolean;
 }) {
   const isNew = usePathname() === "/";
   const { resolvedTheme, setTheme } = useTheme();
@@ -46,6 +53,15 @@ function PureChatHeader({
               selectedVisibilityType={selectedVisibilityType}
             />
           ))}
+        {showMotionControl &&
+        onToggleMotion !== undefined &&
+        paused !== undefined ? (
+          <MotionControl
+            className="header-motion"
+            onToggle={onToggleMotion}
+            paused={paused}
+          />
+        ) : null}
         <button
           aria-label="Flip the lights"
           className="studio-icon theme-button"

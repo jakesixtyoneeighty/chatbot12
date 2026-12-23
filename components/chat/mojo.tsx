@@ -21,11 +21,160 @@ export function Wordmark() {
   );
 }
 
-export function Mojo() {
+export type MojoMood = "idle" | "typing" | "thinking" | "streaming" | "error";
+
+const paintUrl = (id: string, name: string) => `url(#${id}-${name})`;
+
+const EQ_BARS = [
+  { dx: -9, height: 18 },
+  { dx: -2, height: 28 },
+  { dx: 5, height: 20 },
+];
+
+function MojoEyes({ id, mood }: { id: string; mood: MojoMood }) {
+  const blur = paintUrl(id, "blur");
+  const led = paintUrl(id, "led");
+
+  if (mood === "thinking") {
+    return (
+      <g className="mojo-eyes-track">
+        {[91, 149].map((x) => (
+          <g key={x}>
+            <rect
+              fill="#00bcff"
+              filter={blur}
+              height="34"
+              opacity=".55"
+              rx="10"
+              width="21"
+              x={x - 10.5}
+              y="96"
+            />
+            {EQ_BARS.map((bar, index) => (
+              <rect
+                className={`mojo-eq-bar mojo-eq-${index + 1}`}
+                fill={led}
+                height={bar.height}
+                key={bar.dx}
+                rx="2.5"
+                width="4.5"
+                x={x + bar.dx}
+                y={129 - bar.height}
+              />
+            ))}
+          </g>
+        ))}
+      </g>
+    );
+  }
+
+  if (mood === "streaming" || mood === "error") {
+    const isError = mood === "error";
+    const shapes = isError
+      ? ["M83 105L99 121M99 105L83 121", "M141 105L157 121M157 105L141 121"]
+      : ["M81 118Q91 98 101 118", "M139 118Q149 98 159 118"];
+    return (
+      <g className="mojo-eyes-track">
+        {shapes.map((d) => (
+          <g fill="none" key={d} strokeLinecap="round">
+            <path
+              d={d}
+              filter={blur}
+              stroke={isError ? "#ff4b96" : "#35cfff"}
+              strokeWidth="7"
+            />
+            <path
+              d={d}
+              stroke={isError ? "#ffd6ec" : "#d9feff"}
+              strokeWidth={isError ? "3.5" : "4"}
+            />
+          </g>
+        ))}
+      </g>
+    );
+  }
+
+  return (
+    <g className="mojo-eyes-track">
+      <g className="mojo-eyes">
+        {[91, 149].map((x) => (
+          <g key={x}>
+            <rect
+              fill="#00bcff"
+              filter={blur}
+              height="34"
+              rx="10"
+              width="21"
+              x={x - 10.5}
+              y="96"
+            />
+            <rect fill={led} height="32" rx="9" width="16" x={x - 8} y="97" />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+const MOUTHS: Record<MojoMood, { d: string; halo: string; core: string }> = {
+  error: {
+    core: "#ffd6ec",
+    d: "M100 158L108 153L116 160L124 153L132 160L140 156",
+    halo: "#ff6aa9",
+  },
+  idle: {
+    core: "#b6faff",
+    d: "M98 154C108 164 132 164 142 154",
+    halo: "#35cfff",
+  },
+  streaming: {
+    core: "#b6faff",
+    d: "M94 152C106 167 134 167 146 152",
+    halo: "#35cfff",
+  },
+  thinking: {
+    core: "#b6faff",
+    d: "M103 158Q111 153 120 158T137 158",
+    halo: "#35cfff",
+  },
+  typing: {
+    core: "#b6faff",
+    d: "M98 154C108 164 132 164 142 154",
+    halo: "#35cfff",
+  },
+};
+
+function MojoMouth({ id, mood }: { id: string; mood: MojoMood }) {
+  const mouth = MOUTHS[mood];
+  return (
+    <g fill="none" strokeLinecap="round">
+      <path
+        d={mouth.d}
+        filter={paintUrl(id, "blur")}
+        stroke={mouth.halo}
+        strokeLinejoin="round"
+        strokeWidth="7"
+      />
+      <path
+        d={mouth.d}
+        stroke={mouth.core}
+        strokeLinejoin="round"
+        strokeWidth="3.8"
+      />
+    </g>
+  );
+}
+
+export function Mojo({ mood = "idle" }: { mood?: MojoMood }) {
   const id = useId();
   const paint = (name: string) => `url(#${id}-${name})`;
   return (
-    <svg aria-hidden="true" className="mojo" viewBox="-22 0 284 198">
+    <svg
+      aria-hidden="true"
+      className="mojo"
+      data-mood={mood}
+      viewBox="-22 0 284 198"
+    >
       <defs>
         <linearGradient id={`${id}-rim`} x1="0" x2="1" y1="0.3" y2="0.6">
           <stop stopColor="#ff936b" />
@@ -197,7 +346,20 @@ export function Mojo() {
           key={side}
           transform={side === "blue" ? "translate(240) scale(-1 1)" : undefined}
         >
-          <g transform="rotate(-7 23 115)">
+          <g
+            className={`mojo-cup mojo-cup-${side}`}
+            transform="rotate(-7 23 115)"
+          >
+            <ellipse
+              className="mojo-cup-glow"
+              cx="16"
+              cy="118"
+              fill={side === "pink" ? "#ff4ba6" : "#42caff"}
+              filter={paint("blur")}
+              opacity="0"
+              rx="18"
+              ry="34"
+            />
             <rect
               fill="#130b27"
               height="80"
@@ -255,29 +417,7 @@ export function Mojo() {
         </g>
       ))}
       <g className="mojo-face">
-        <g className="mojo-eyes">
-          {[91, 149].map((x) => (
-            <g key={x}>
-              <rect
-                fill="#00bcff"
-                filter={paint("blur")}
-                height="34"
-                rx="10"
-                width="21"
-                x={x - 10.5}
-                y="96"
-              />
-              <rect
-                fill={paint("led")}
-                height="32"
-                rx="9"
-                width="16"
-                x={x - 8}
-                y="97"
-              />
-            </g>
-          ))}
-        </g>
+        <MojoEyes id={id} mood={mood} />
         <ellipse
           cx="120"
           cy="156"
@@ -303,19 +443,7 @@ export function Mojo() {
           d="M117 139C116 132 109 130 109 134Q109 136 117 139ZM123 139C124 132 131 130 131 134Q131 136 123 139Z"
           fill="#261030"
         />
-        <g fill="none" strokeLinecap="round">
-          <path
-            d="M98 154C108 164 132 164 142 154"
-            filter={paint("blur")}
-            stroke="#35cfff"
-            strokeWidth="7"
-          />
-          <path
-            d="M98 154C108 164 132 164 142 154"
-            stroke="#b6faff"
-            strokeWidth="3.8"
-          />
-        </g>
+        <MojoMouth id={id} mood={mood} />
       </g>
     </svg>
   );

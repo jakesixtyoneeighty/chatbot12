@@ -109,4 +109,20 @@ test.describe("Mojo’s Vibe House", () => {
     await expect(page.locator(".commands")).toBeHidden();
     expect(hydrationErrors).toEqual([]);
   });
+
+  test("typing activates reactive Mojo mood and studio typing state", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const input = page.getByTestId("multimodal-input");
+    await input.fill("Drop a beat");
+    await expect(page.locator(".studio")).toHaveAttribute(
+      "data-typing",
+      "true"
+    );
+    await expect(page.locator(".host .mojo")).toHaveAttribute(
+      "data-mood",
+      "typing"
+    );
+  });
 });

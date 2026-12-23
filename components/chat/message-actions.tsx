@@ -10,6 +10,7 @@ import {
   MessageActions as Actions,
 } from "../ai-elements/message";
 import { CopyIcon, PencilEditIcon, ThumbDownIcon, ThumbUpIcon } from "./icons";
+import { emitWavePulse, triggerVibeBurstFromElement } from "./vibe-fx";
 
 export function PureMessageActions({
   chatId,
@@ -43,50 +44,56 @@ export function PureMessageActions({
     toast.success("Snagged to clipboard.");
   }, [copyToClipboard, textFromParts]);
 
-  const handleUpvote = useCallback(() => {
-    const upvote = fetch(
-      `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/vote`,
-      {
-        body: JSON.stringify({
-          chatId,
-          messageId: message.id,
-          type: "up",
-        }),
-        method: "PATCH",
-      }
-    );
+  const handleUpvote = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      triggerVibeBurstFromElement(event.currentTarget, "cosign");
+      emitWavePulse(0.65);
 
-    toast.promise(upvote, {
-      error: "Couldn’t save your co-sign.",
-      loading: "Locking in the co-sign...",
-      success: () => {
-        mutate<Vote[]>(
-          `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/vote?chatId=${chatId}`,
-          (currentVotes) => {
-            if (!currentVotes) {
-              return [];
-            }
+      const upvote = fetch(
+        `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/vote`,
+        {
+          body: JSON.stringify({
+            chatId,
+            messageId: message.id,
+            type: "up",
+          }),
+          method: "PATCH",
+        }
+      );
 
-            const votesWithoutCurrent = currentVotes.filter(
-              (currentVote) => currentVote.messageId !== message.id
-            );
+      toast.promise(upvote, {
+        error: "Couldn’t save your co-sign.",
+        loading: "Locking in the co-sign...",
+        success: () => {
+          mutate<Vote[]>(
+            `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/vote?chatId=${chatId}`,
+            (currentVotes) => {
+              if (!currentVotes) {
+                return [];
+              }
 
-            return [
-              ...votesWithoutCurrent,
-              {
-                chatId,
-                isUpvoted: true,
-                messageId: message.id,
-              },
-            ];
-          },
-          { revalidate: false }
-        );
+              const votesWithoutCurrent = currentVotes.filter(
+                (currentVote) => currentVote.messageId !== message.id
+              );
 
-        return "Co-signed.";
-      },
-    });
-  }, [chatId, message.id, mutate]);
+              return [
+                ...votesWithoutCurrent,
+                {
+                  chatId,
+                  isUpvoted: true,
+                  messageId: message.id,
+                },
+              ];
+            },
+            { revalidate: false }
+          );
+
+          return "Co-signed.";
+        },
+      });
+    },
+    [chatId, message.id, mutate]
+  );
 
   const handleDownvote = useCallback(() => {
     const downvote = fetch(

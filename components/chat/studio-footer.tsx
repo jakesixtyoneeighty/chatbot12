@@ -1,6 +1,7 @@
 import { CornerDownLeft, Pause, Play } from "lucide-react";
 import { useCallback } from "react";
 import { useLocalStorage } from "usehooks-ts";
+import { cn } from "@/lib/utils";
 import { Signal } from "./mojo";
 
 type MotionProps = { paused: boolean; onToggle: () => void };
@@ -16,11 +17,15 @@ export function useStudioMotion() {
   return { paused, toggleMotion };
 }
 
-export function MotionControl({ paused, onToggle }: MotionProps) {
+export function MotionControl({
+  paused,
+  onToggle,
+  className,
+}: MotionProps & { className?: string }) {
   return (
     <button
       aria-label={paused ? "Wake the motion" : "Chill the motion"}
-      className="motion-control"
+      className={cn("motion-control", className)}
       onClick={onToggle}
       title={paused ? "Wake the motion" : "Chill the motion"}
       type="button"

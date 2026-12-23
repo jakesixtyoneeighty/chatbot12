@@ -71,6 +71,8 @@ function PureMessages({
             <PreviewMessage
               addToolApprovalResponse={addToolApprovalResponse}
               chatId={chatId}
+              chatStatus={status}
+              isLatest={index === messages.length - 1}
               isLoading={
                 status === "streaming" && messages.length - 1 === index
               }

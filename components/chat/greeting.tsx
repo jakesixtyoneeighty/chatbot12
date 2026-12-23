@@ -1,13 +1,19 @@
-import { Mojo } from "./mojo";
+import { Mojo, type MojoMood } from "./mojo";
 import { SoundWave } from "./sound-wave";
 
-export function Greeting({ paused }: { paused: boolean }) {
+export function Greeting({
+  paused,
+  mood = "idle",
+}: {
+  paused: boolean;
+  mood?: MojoMood;
+}) {
   return (
     <div className="greeting">
       <div aria-hidden="true" className="stage">
-        <SoundWave paused={paused} />
+        <SoundWave activity={mood} paused={paused} variant="stage" />
         <div className="host">
-          <Mojo />
+          <Mojo mood={mood} />
         </div>
       </div>
       <h1>

@@ -18,7 +18,7 @@ import { DocumentToolResult } from "./document";
 import { DocumentPreview } from "./document-preview";
 import { MessageActions } from "./message-actions";
 import { MessageReasoning } from "./message-reasoning";
-import { Mojo, Signal } from "./mojo";
+import { Mojo, type MojoMood } from "./mojo";
 import { PreviewAttachment } from "./preview-attachment";
 import { Weather } from "./weather";
 
@@ -84,6 +84,8 @@ function ToolApprovalActions({
 const PurePreviewMessage = ({
   addToolApprovalResponse,
   chatId,
+  chatStatus,
+  isLatest = false,
   message,
   vote,
   isLoading,
@@ -95,6 +97,8 @@ const PurePreviewMessage = ({
 }: {
   addToolApprovalResponse: UseChatHelpers<ChatMessage>["addToolApprovalResponse"];
   chatId: string;
+  chatStatus?: UseChatHelpers<ChatMessage>["status"];
+  isLatest?: boolean;
   message: ChatMessage;
   vote: Vote | undefined;
   isLoading: boolean;
@@ -122,6 +126,13 @@ const PurePreviewMessage = ({
       part.type.startsWith("tool-")
   );
   const isThinking = isAssistant && isLoading && !hasAnyContent;
+  const assistantMood: MojoMood = isThinking
+    ? "thinking"
+    : isLoading
+      ? "streaming"
+      : isLatest && chatStatus === "error"
+        ? "error"
+        : "idle";
 
   const attachments = attachmentsFromMessage.length > 0 && (
     <div
@@ -177,7 +188,7 @@ const PurePreviewMessage = ({
       return (
         <MessageContent
           className={cn("text-[15px] leading-[1.65]", {
-            "w-fit max-w-[min(80%,56ch)] overflow-hidden break-words user-message rounded-2xl rounded-br-md px-4 py-2.5":
+            "w-fit max-w-[min(80%,56ch)] overflow-hidden break-words user-message holo-surface rounded-2xl rounded-br-md px-4 py-2.5":
               message.role === "user",
           })}
           data-testid="message-content"
@@ -377,8 +388,8 @@ const PurePreviewMessage = ({
         )}
       >
         {isAssistant && (
-          <div className="assistant-icon">
-            <Mojo />
+          <div className="assistant-icon" data-mood={assistantMood}>
+            <Mojo mood={assistantMood} />
           </div>
         )}
         {isAssistant ? (
@@ -400,8 +411,8 @@ export const ThinkingMessage = () => (
     data-testid="message-assistant-loading"
   >
     <div className="flex items-start gap-3">
-      <div className="waiting-signal">
-        <Signal />
+      <div className="assistant-icon" data-mood="thinking">
+        <Mojo mood="thinking" />
       </div>
       <WaitingText />
     </div>

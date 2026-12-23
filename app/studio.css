@@ -1,3 +1,9 @@
+@property --deck-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 115deg;
+}
+
 :root {
   --spectrum: linear-gradient(
     105deg,
@@ -6,10 +12,21 @@
     #a05aff 66%,
     #559bff
   );
+  --prism: conic-gradient(
+    from var(--deck-angle),
+    #ff845c,
+    #fe4b99 24%,
+    #a05aff 50%,
+    #3ce0ff 76%,
+    #ff845c
+  );
   --ink: linear-gradient(105deg, #dc3360, #ae2ab5, #6339df, #275ae3);
   --deck: linear-gradient(115deg, #fff, #fbf8ff 56%, #f6f5ff);
   --wash: 0.09;
   --edge: #ab6cff66;
+  --holo-glint: rgba(155, 92, 255, 0.12);
+  --holo-sheen: rgba(255, 110, 185, 0.11);
+  --holo-bubble: rgba(140, 82, 255, 0.14);
 }
 
 .dark {
@@ -17,6 +34,9 @@
   --deck: linear-gradient(115deg, #211b2c, #171623 56%, #191a30);
   --wash: 0.18;
   --edge: #ae76ff88;
+  --holo-glint: rgba(196, 154, 255, 0.18);
+  --holo-sheen: rgba(88, 224, 255, 0.14);
+  --holo-bubble: rgba(176, 128, 255, 0.22);
 }
 
 button:enabled,
@@ -53,7 +73,18 @@ button:enabled,
 }
 
 .studio:not(:has(.on-air))::before {
-  opacity: 0.045;
+  opacity: 0.09;
+}
+
+.studio[data-streaming="true"]::before {
+  opacity: 0.16;
+}
+
+.vibe-burst-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
 }
 
 /* Station controls */
@@ -338,10 +369,74 @@ button:enabled,
 }
 
 .mojo-face {
-  transition: transform 0.3s var(--ease-spring);
+  transition: transform 0.16s ease-out;
 }
+
+.host .mojo-face {
+  transform: translate(
+    calc(var(--mojo-look-x, 0) * 5px),
+    calc(var(--mojo-look-y, 0) * 3.5px)
+  );
+}
+
+.host .mojo-eyes-track {
+  transform: translate(
+    calc(var(--mojo-look-x, 0) * 7px),
+    calc(var(--mojo-look-y, 0) * 5px)
+  );
+  transition: transform 0.14s ease-out;
+}
+
 .host:hover .mojo-face {
-  transform: translateY(-4px);
+  transform: translate(
+    calc(var(--mojo-look-x, 0) * 5px),
+    calc(var(--mojo-look-y, 0) * 3.5px - 4px)
+  );
+}
+
+.host .mojo[data-mood="typing"] .mojo-eyes-track {
+  transform: translate(calc(var(--mojo-look-x, 0) * 3px), 7px) scaleY(0.9);
+}
+
+.mojo[data-mood="typing"] .mojo-cup-glow {
+  opacity: 0.55;
+  animation: mojo-cup-pulse 0.45s ease-in-out infinite alternate;
+}
+
+.mojo[data-mood="thinking"] {
+  animation: mojo-think 2.4s ease-in-out infinite;
+}
+
+.mojo-eq-bar {
+  transform-origin: center bottom;
+  transform-box: fill-box;
+  animation: mojo-eq 0.52s ease-in-out infinite alternate;
+}
+
+.mojo-eq-1 {
+  animation-delay: -0.12s;
+}
+
+.mojo-eq-2 {
+  animation-delay: -0.34s;
+}
+
+.mojo-eq-3 {
+  animation-delay: -0.22s;
+}
+
+.mojo[data-mood="streaming"] {
+  animation: mojo-bob 0.68s var(--ease-bounce) infinite;
+}
+
+.mojo[data-mood="streaming"] .mojo-cup-glow {
+  opacity: 0.8;
+  animation: mojo-cup-pulse 0.68s ease-in-out infinite alternate;
+}
+
+.mojo[data-mood="error"] {
+  filter: drop-shadow(2px 0 6px #ff3c8c88) drop-shadow(-2px 0 6px #31e3ff88);
+  animation: mojo-glitch 1.6s steps(2, end) infinite;
 }
 
 .greeting h1 {
@@ -377,6 +472,35 @@ button:enabled,
   margin: 0 auto clamp(12px, 3dvh, 32px);
 }
 
+.composer-dock > :not(.sound-wave-dock) {
+  position: relative;
+  z-index: 1;
+}
+
+.sound-wave-dock {
+  position: absolute;
+  inset-inline: -10%;
+  bottom: -26px;
+  z-index: 0;
+  width: 120%;
+  height: 138px;
+  opacity: 0.42;
+  mask-image: radial-gradient(
+    ellipse 72% 85% at 50% 62%,
+    black 22%,
+    transparent 78%
+  );
+  transition: opacity 0.45s ease;
+}
+
+[data-typing="true"] .sound-wave-dock {
+  opacity: 0.68;
+}
+
+[data-streaming="true"] .sound-wave-dock {
+  opacity: 0.92;
+}
+
 .on-air .composer-dock {
   width: min(100% - 36px, 758px);
   margin-block: clamp(22px, 4.3dvh, 42px) auto;
@@ -386,55 +510,82 @@ button:enabled,
   position: relative;
   background:
     var(--deck) padding-box,
-    linear-gradient(115deg, #fc77928c, var(--edge), #7085ff8c) border-box;
-  border: 1px solid transparent;
+    var(--prism) border-box;
+  border: 1.5px solid transparent;
   border-radius: 26px;
   box-shadow:
     0 16px 45px #15053517,
     inset 0 1px 2px #ffffff0d;
   transition: box-shadow 0.35s ease;
+  animation: spin-deck 11s linear infinite;
 }
 
 .composer::before {
   position: absolute;
-  inset: -1px;
+  inset: -2px;
   z-index: -1;
   pointer-events: none;
   content: "";
-  background: var(--spectrum);
+  background: var(--prism);
+  border-radius: inherit;
+  opacity: 0.14;
+  filter: blur(18px);
+  transition: opacity 0.45s ease;
+  animation: spin-deck 11s linear infinite;
+}
+
+.composer::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  content: "";
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 50%),
+    var(--holo-glint),
+    var(--holo-sheen) 38%,
+    transparent 70%
+  );
   border-radius: inherit;
   opacity: 0;
-  filter: blur(16px);
-  transition: opacity 0.5s;
+  transition: opacity 0.25s ease;
+}
+
+.composer[data-holo="true"]::after {
+  opacity: 1;
 }
 
 .composer:focus-within,
-.composer:hover {
-  background:
-    var(--deck) padding-box,
-    var(--spectrum) border-box;
+.composer:hover,
+[data-typing="true"] .composer {
   box-shadow:
-    0 18px 40px #17032c26,
-    inset 0 1px 1px #ffffff1a;
+    0 18px 42px #17032c2c,
+    inset 0 1px 1px #ffffff24;
+  animation-duration: 4.5s;
 }
 
-.composer:focus-within::before {
-  opacity: 0.23;
+.composer:focus-within::before,
+.composer:hover::before,
+[data-typing="true"] .composer::before {
+  opacity: 0.32;
+  animation-duration: 4.5s;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-paused="false"]
-    .composer:has(.composer-text:not(:placeholder-shown))::before {
-    animation: warm-up 2.5s ease-in-out infinite alternate;
-  }
+[data-streaming="true"] .composer {
+  box-shadow:
+    0 18px 48px #6d28d938,
+    inset 0 1px 1px #ffffff29;
+  animation-duration: 2.1s;
 }
 
-@keyframes warm-up {
-  from {
-    opacity: 0.18;
-  }
+[data-streaming="true"] .composer::before {
+  opacity: 0.44;
+  animation-duration: 2.1s;
+}
+
+@keyframes spin-deck {
   to {
-    opacity: 0.38;
+    --deck-angle: 475deg;
   }
 }
 
@@ -532,12 +683,14 @@ button:enabled,
 
 .starter {
   --tone: #ffac3c;
+  position: relative;
   display: inline-flex;
   gap: 9px;
   align-items: center;
   justify-content: center;
   height: 41px;
   padding: 0 17px;
+  overflow: hidden;
   font-size: 13px;
   font-weight: 500;
   color: var(--foreground);
@@ -550,6 +703,25 @@ button:enabled,
     background 0.3s,
     border-color 0.3s;
   animation: fade-up 0.55s 0.2s var(--ease-spring) backwards;
+}
+
+.starter::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background: radial-gradient(
+    120px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--tone) 34%, white 32%),
+    transparent 70%
+  );
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.starter[data-holo="true"]::after {
+  opacity: 0.7;
 }
 
 .starter:nth-child(2) {
@@ -621,6 +793,13 @@ button:enabled,
   border-color: var(--border);
 }
 
+.studio-header .header-motion {
+  position: static;
+  right: auto;
+  height: 38px;
+  font-size: 14px;
+}
+
 .auth-preview .motion-control {
   bottom: 24px;
 }
@@ -630,11 +809,48 @@ button:enabled,
   flex-shrink: 0;
   width: 34px;
   font-size: 22px;
+  transition: filter 0.3s ease;
 }
+
+.assistant-icon[data-mood="streaming"] {
+  filter: drop-shadow(0 0 10px #a04cff88);
+}
+
+.assistant-icon[data-mood="thinking"] {
+  filter: drop-shadow(0 0 9px #38d6ff77);
+}
+
 .user-message {
+  position: relative;
   background: var(--deck);
   border: 1px solid var(--edge);
   box-shadow: 0 6px 18px #9027ea12;
+}
+
+.user-message::after,
+.document-preview-card::after {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  content: "";
+  background: radial-gradient(
+    200px circle at var(--mx, 50%) var(--my, 50%),
+    var(--holo-bubble),
+    transparent 72%
+  );
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.document-preview-card {
+  border-radius: 16px;
+}
+
+.user-message[data-holo="true"]::after,
+.document-preview-card[data-holo="true"]::after {
+  opacity: 1;
 }
 
 .auth-studio {
@@ -714,6 +930,61 @@ button:enabled,
   }
 }
 
+@keyframes mojo-eq {
+  from {
+    transform: scaleY(0.32);
+  }
+  to {
+    transform: scaleY(1.06);
+  }
+}
+
+@keyframes mojo-bob {
+  0%,
+  100% {
+    transform: translateY(1px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+}
+
+@keyframes mojo-think {
+  0%,
+  100% {
+    transform: translateY(1px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(4deg);
+  }
+}
+
+@keyframes mojo-cup-pulse {
+  from {
+    opacity: 0.28;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes mojo-glitch {
+  0%,
+  86%,
+  100% {
+    transform: translate(0, 0);
+  }
+  89% {
+    transform: translate(-2px, 1px) skewX(-3deg);
+  }
+  93% {
+    transform: translate(2px, -1px) skewX(3deg);
+  }
+  97% {
+    transform: translate(-1px, 0);
+  }
+}
+
 @container (max-width: 660px) {
   .studio-header {
     gap: 12px;
@@ -740,9 +1011,12 @@ button:enabled,
   .host {
     width: clamp(142px, 45cqw, 199px);
   }
-  .sound-wave {
+  .sound-wave:not(.sound-wave-dock) {
     height: 210px;
     mask-image: none;
+  }
+  .sound-wave-dock {
+    height: 112px;
   }
   .starters {
     display: grid;
@@ -776,6 +1050,11 @@ button:enabled,
   .model-button {
     gap: 5px;
     padding: 0 9px;
+  }
+}
+@container (max-width: 520px) {
+  .studio-header .header-motion {
+    display: none;
   }
 }
 @container (max-width: 430px) {
@@ -870,7 +1149,8 @@ button:enabled,
   .on-air:has(.commands) .command-choices {
     max-height: clamp(48px, 100dvh - 245px, 16rem);
   }
-  .on-air:has(.commands) .starters {
+  .on-air:has(.commands) .starters,
+  .workspace:has(.commands) .sound-wave-dock {
     display: none;
   }
   .on-air:has(.commands) .composer-dock {
@@ -878,7 +1158,16 @@ button:enabled,
   }
 }
 
-[data-paused="true"] :is(.signal i, .mojo, .mojo-eyes) {
+[data-paused="true"]
+  :is(
+    .signal i,
+    .mojo,
+    .mojo-eyes,
+    .mojo-cup-glow,
+    .mojo-eq-bar,
+    .composer,
+    .composer::before
+  ) {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -886,7 +1175,18 @@ button:enabled,
     display: none;
   }
   :is(.studio, .auth-studio, [data-slot="sidebar"])
-    :is(*, .mojo, .mojo-eyes, .signal i, .starter:nth-child(n)) {
+    :is(
+      *,
+      .mojo,
+      .mojo-eyes,
+      .mojo-cup-glow,
+      .mojo-eq-bar,
+      .signal i,
+      .starter:nth-child(n),
+      .composer,
+      .composer::before,
+      .composer::after
+    ) {
     transition-duration: 0s;
     animation-duration: 0s;
     animation-delay: 0s;

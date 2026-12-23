@@ -18,7 +18,7 @@
 ## Chat UI
 
 - Keep semantic light and dark tokens in [globals.css](../../app/globals.css) and workspace styles in [studio.css](../../app/studio.css). Use the chat container width for compact controls because the sidebar and document editor can reduce the space available independently of viewport width.
-- Reuse the [Mojo artwork and signal](../../components/chat/mojo.tsx) and the existing UI primitives. [SoundWave](../../components/chat/sound-wave.tsx) handles resizing, motion preferences and frame cleanup. New ambient effects should respect the same pause and reduced-motion states.
+- Reuse the reactive [Mojo artwork and signal](../../components/chat/mojo.tsx) (`MojoMood`: `idle`, `typing`, `thinking`, `streaming`, `error`), [vibe-fx.ts](../../components/chat/vibe-fx.ts) (`useStudioFX`, `emitWavePulse`, `triggerVibeBurstFromElement`), [VibeBurst](../../components/chat/vibe-burst.tsx), and the existing UI primitives. [SoundWave](../../components/chat/sound-wave.tsx) (`stage` and docked `dock` variants) handles resizing, motion preferences and frame cleanup. New ambient effects should respect the same pause and reduced-motion states.
 - Keep keyboard and mobile checks in [the chat tests](../../tests/e2e/chat.test.ts). Use role and accessible name for new controls and retain existing test IDs. When renaming user-facing copy, update the matching assertions in `tests/e2e/` and watch for string-keyed logic (for example `isActive` in [artifact-actions.tsx](../../components/chat/artifact-actions.tsx) matches the action description “Inspect diff”).
 
 ## Where New Code Belongs

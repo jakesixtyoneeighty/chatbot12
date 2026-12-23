@@ -13,7 +13,8 @@
 - **Prompt & AI config:** `lib/ai/prompts.ts` exports `regularPrompt`, `artifactsPrompt`, `systemPrompt`, `codePrompt`, `sheetPrompt`, `updateDocumentPrompt`, and `titlePrompt` as plain TypeScript template strings and typed helpers.
 - **API route:** `app/(chat)/api/chat/route.ts` demonstrates request validation (`zod`), auth/entitlement checks, `ChatbotError` (`lib/errors.ts`), and `streamText` wiring.
 - **E2E tests:** `tests/e2e/chat.test.ts` (Playwright) tests UI interactions using `data-testid` selectors (`multimodal-input`, `send-button`, `stop-button`, `suggested-actions`).
-- **Mock streams:** `tests/prompts/utils.ts` provides `getResponseChunksByPrompt` for deterministic `LanguageModelV3StreamPart[]` test streams.
+- **Access tests:** Import `test` and `expect` from [the authenticated fixtures](../../tests/fixtures.ts) for workspace tests. Each worker registers a disposable account and reuses its browser state in isolated contexts. Use plain Playwright for [signed-out flows](../../tests/e2e/auth.test.ts).
+- **Mock streams:** In Playwright mode [the provider](../../lib/ai/providers.ts) maps the curated model IDs to the chat fixture and uses a separate title fixture from [models.mock.ts](../../lib/ai/models.mock.ts). Check the expected reply text in [the chat API test](../../tests/e2e/api.test.ts) since the loading state also renders an assistant message.
 
 ## Chat UI
 

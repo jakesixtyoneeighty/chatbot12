@@ -1,4 +1,4 @@
-export const DEFAULT_CHAT_MODEL = "moonshotai/kimi-k2.5";
+export const DEFAULT_CHAT_MODEL = "openai/gpt-6.3-astra";
 
 export const titleModel = {
   description: "Fast model for title generation",
@@ -25,41 +25,56 @@ export type ChatModel = {
 
 export const chatModels: ChatModel[] = [
   {
-    description: "Fast and capable model with tool use",
-    gatewayOrder: ["bedrock", "deepinfra"],
-    id: "deepseek/deepseek-v3.2",
-    name: "DeepSeek V3.2",
-    provider: "deepseek",
+    description: "Anthropic flagship model for agentic coding and complex work",
+    id: "anthropic/claude-opus-5.6",
+    name: "Claude Opus 5.6",
+    provider: "anthropic",
   },
   {
-    description: "Moonshot AI flagship model",
-    gatewayOrder: ["fireworks", "bedrock"],
-    id: "moonshotai/kimi-k2.5",
-    name: "Kimi K2.5",
-    provider: "moonshotai",
+    description: "Anthropic model for everyday coding and knowledge work",
+    id: "anthropic/claude-sonnet-5.6",
+    name: "Claude Sonnet 5.6",
+    provider: "anthropic",
   },
   {
-    description: "Compact reasoning model",
-    gatewayOrder: ["groq", "bedrock"],
-    id: "openai/gpt-oss-20b",
-    name: "GPT OSS 20B",
+    description:
+      "OpenAI flagship reasoning model for complex coding, design, and research",
+    id: "openai/gpt-6.3-astra",
+    name: "GPT-6.3 Astra",
     provider: "openai",
-    reasoningEffort: "low",
   },
   {
-    description: "Open-source 120B parameter model",
-    gatewayOrder: ["fireworks", "bedrock"],
-    id: "openai/gpt-oss-120b",
-    name: "GPT OSS 120B",
+    description:
+      "Fast Anthropic reasoning model for agentic coding and research",
+    id: "anthropic/claude-fable-5.2",
+    name: "Claude Fable 5.2",
+    provider: "anthropic",
+  },
+  {
+    description:
+      "Google reasoning model for complex engineering and agentic workflows",
+    id: "google/gemini-4-carbon",
+    name: "Gemini 4 Carbon",
+    provider: "google",
+  },
+  {
+    description: "Fast Google multimodal reasoning model with low latency",
+    id: "google/gemini-4-neon",
+    name: "Gemini 4 Neon",
+    provider: "google",
+  },
+  {
+    description: "OpenAI reasoning model for text, images, and tool use",
+    id: "openai/gpt-6.2-sol",
+    name: "GPT-6.2 Sol",
     provider: "openai",
-    reasoningEffort: "low",
   },
   {
-    description: "Fast non-reasoning model with tool use",
-    gatewayOrder: ["xai"],
-    id: "xai/grok-4.1-fast-non-reasoning",
-    name: "Grok 4.1 Fast",
-    provider: "xai",
+    description:
+      "Meta frontier model for coding, long-running agents, and computer use",
+    id: "meta/muse-wonder-1.0",
+    name: "Muse Wonder",
+    provider: "meta",
   },
 ];
 

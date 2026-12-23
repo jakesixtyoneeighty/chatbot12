@@ -1,51 +1,56 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
-import { guestRegex, isDevelopmentEnvironment } from "./lib/constants";
+import { z } from "zod";
+import { isRegisteredToken } from "./app/(auth)/auth.config";
+import { ChatbotError } from "./lib/errors";
 
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
 
-  if (pathname.startsWith("/ping")) {
+  if (pathname === "/ping") {
     return new Response("pong", { status: 200 });
   }
 
-  if (pathname.startsWith("/api/auth")) {
+  if (pathname === "/api/auth" || pathname.startsWith("/api/auth/")) {
     return NextResponse.next();
   }
 
   const token = await getToken({
     req: request,
     secret: process.env.AUTH_SECRET,
-    secureCookie: !isDevelopmentEnvironment,
+    secureCookie: request.nextUrl.protocol === "https:",
   });
 
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const authPage = pathname === "/login" || pathname === "/register";
 
-  if (!token) {
-    const redirectUrl = encodeURIComponent(new URL(request.url).pathname);
-
-    return NextResponse.redirect(
-      new URL(`${base}/api/auth/guest?redirectUrl=${redirectUrl}`, request.url)
-    );
+  if (isRegisteredToken(token)) {
+    if (authPage) {
+      const chatId = z.uuid().safeParse(searchParams.get("chatId"));
+      const path = chatId.success ? `/chat/${chatId.data}` : "/";
+      return NextResponse.redirect(new URL(`${base}${path}`, request.url));
+    }
+    return NextResponse.next();
   }
 
-  const isGuest = guestRegex.test(token?.email ?? "");
-
-  if (token && !isGuest && ["/login", "/register"].includes(pathname)) {
-    return NextResponse.redirect(new URL(`${base}/`, request.url));
+  if (authPage) {
+    return NextResponse.next();
   }
 
-  return NextResponse.next();
+  if (pathname.startsWith("/api/")) {
+    return new ChatbotError("unauthorized:auth").toResponse();
+  }
+
+  const login = new URL(`${base}/login`, request.url);
+  if (pathname.startsWith("/chat/")) {
+    const chatId = z.uuid().safeParse(pathname.slice("/chat/".length));
+    if (chatId.success) {
+      login.searchParams.set("chatId", chatId.data);
+    }
+  }
+  return NextResponse.redirect(login);
 }
 
 export const config = {
-  matcher: [
-    "/",
-    "/chat/:id",
-    "/api/:path*",
-    "/login",
-    "/register",
-
-    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
-  ],
+  matcher: ["/", "/chat/:path*", "/api/:path*", "/login", "/register", "/ping"],
 };

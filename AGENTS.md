@@ -17,11 +17,13 @@ Run all commands from the repository root with `pnpm` (`pnpm@12.17.0` in `packag
 - `pnpm dev` — Start local Next.js dev server (`next dev --turbo`).
 - `pnpm build` — Run Drizzle migrations (`tsx lib/db/migrate`) and build Next.js (`next build`).
 - `pnpm db:migrate` — Apply database migrations (`npx tsx lib/db/migrate.ts`).
-- `pnpm test` — Run Playwright E2E tests (`export PLAYWRIGHT=True && pnpm exec playwright test`, requires a migrated test database, auth configuration and Playwright Chromium. The config starts or reuses a dev server on `PORT`).
+- `pnpm test` — Run Playwright E2E tests (`export PLAYWRIGHT=True && pnpm exec playwright test`, creates test accounts, so use a disposable migrated test database, the same `AUTH_SECRET` in Playwright and the app, and Playwright Chromium. The config starts or reuses a dev server on `PORT`).
 
 ## UI orientation
 
 Start in [ChatShell](components/chat/shell.tsx) for chat layout and [studio.css](app/studio.css) for the Mojo’s Vibe House interface (brand name, copy voice: Backstage/On Air sessions, Session Vault history, “New vibe”). The route pages render through the persistent chat layout. Keep the composer mounted when the greeting gives way to a thread. Check both themes, reduced motion and compact widths.
+
+Chat pages and APIs require a registered session, including shared links. Keep checks in the [request proxy](proxy.ts) and in server code via [Auth.js](app/(auth)/auth.ts).
 
 ## Constraints Before Editing
 

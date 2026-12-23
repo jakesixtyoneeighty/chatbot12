@@ -7,3 +7,7 @@ At 375 × 630 the full-height menu above the composer clipped the first command 
 ## Mobile hydration
 
 A phone-width first load produced a React hydration error for the empty artifact pane. The server emitted a placeholder while the client already knew the window was narrow and returned nothing. [The artifact pane](../../components/chat/artifact.tsx) defers window measurement through `useWindowSize({ initializeWithValue: false })` so first renders agree. Check browser errors on a fresh mobile load as well as resizing an open page.
+
+## Legacy guest sessions
+
+The former guest creation query inserted a generated username and password without setting `User.isAnonymous`. That column defaults to false in [the schema](../../lib/db/schema.ts). Checking the column alone would miss those accounts and previously issued session cookies. Keep [credential checks](../../app/(auth)/auth.ts) and the [shared registered-token check](../../app/(auth)/auth.config.ts) in sync. [The auth tests](../../tests/e2e/auth.test.ts) exercise a signed legacy cookie against the chat page, history API and session endpoint.

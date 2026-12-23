@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { auth } from "@/app/(auth)/auth";
 import type { VisibilityType } from "@/components/chat/visibility-selector";
+import { allowedModelIds } from "@/lib/ai/models";
 import {
   deleteMessagesByChatIdAfterTimestamp,
   getChatById,
@@ -11,6 +12,15 @@ import {
 } from "@/lib/db/queries";
 
 export async function saveChatModelAsCookie(model: string) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    throw new Error("Unauthorized");
+  }
+
+  if (!allowedModelIds.has(model)) {
+    throw new Error("Invalid model");
+  }
+
   const cookieStore = await cookies();
   cookieStore.set("chat-model", model);
 }

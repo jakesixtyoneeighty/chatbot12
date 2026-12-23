@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronUp } from "lucide-react";
-import { useRouter } from "next/navigation";
 import type { User } from "next-auth";
 import { signOut, useSession } from "next-auth/react";
 import { useTheme } from "next-themes";
@@ -18,7 +17,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { guestRegex } from "@/lib/constants";
 import { LoaderIcon } from "./icons";
 import { toast } from "./toast";
 
@@ -31,11 +29,9 @@ function emailToHue(email: string): number {
 }
 
 export function SidebarUserNav({ user }: { user: User }) {
-  const router = useRouter();
-  const { data, status } = useSession();
+  const { status } = useSession();
   const { setTheme, resolvedTheme } = useTheme();
 
-  const isGuest = guestRegex.test(data?.user?.email ?? "");
   const handleThemeSelect = useCallback(() => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
   }, [resolvedTheme, setTheme]);
@@ -51,14 +47,8 @@ export function SidebarUserNav({ user }: { user: User }) {
       return;
     }
 
-    if (isGuest) {
-      router.push("/login");
-    } else {
-      signOut({
-        redirectTo: "/",
-      });
-    }
-  }, [isGuest, router, status]);
+    signOut({ redirectTo: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/login` });
+  }, [status]);
 
   return (
     <SidebarMenu>
@@ -88,10 +78,10 @@ export function SidebarUserNav({ user }: { user: User }) {
                     background: `linear-gradient(135deg, oklch(0.56 0.20 ${emailToHue(user.email ?? "")}), oklch(0.42 0.16 ${emailToHue(user.email ?? "") + 40}))`,
                   }}
                 >
-                  {isGuest ? "G" : user.email?.[0]?.toUpperCase()}
+                  {user.email?.[0]?.toUpperCase()}
                 </div>
                 <span className="truncate text-[13px]" data-testid="user-email">
-                  {isGuest ? "Drop-in Guest" : user?.email}
+                  {user.email}
                 </span>
                 <ChevronUp className="ml-auto size-3.5 text-sidebar-foreground/50" />
               </SidebarMenuButton>
@@ -116,7 +106,7 @@ export function SidebarUserNav({ user }: { user: User }) {
                 onClick={handleAuthClick}
                 type="button"
               >
-                {isGuest ? "Sign in (VIP pass)" : "Clock out"}
+                Clock out
               </button>
             </DropdownMenuItem>
           </DropdownMenuContent>

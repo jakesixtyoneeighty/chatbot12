@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useActionState, useEffect, useState } from "react";
 
@@ -12,6 +12,7 @@ import { type LoginActionState, login } from "../actions";
 
 export default function Page() {
   const router = useRouter();
+  const chatId = useSearchParams().get("chatId");
   const [email, setEmail] = useState("");
   const [isSuccessful, setIsSuccessful] = useState(false);
 
@@ -53,7 +54,7 @@ export default function Page() {
         Back in the house
       </h1>
       <p className="text-sm text-muted-foreground">
-        Flash your pass to pick up your saved vibes
+        Sign in to chat with Mojo and open your saved sessions.
       </p>
       <AuthForm action={handleSubmit} defaultEmail={email}>
         <SubmitButton isSuccessful={isSuccessful}>Step inside</SubmitButton>
@@ -61,7 +62,7 @@ export default function Page() {
           {"First time here? "}
           <Link
             className="text-foreground underline-offset-4 hover:underline"
-            href="/register"
+            href={{ pathname: "/register", query: chatId ? { chatId } : {} }}
           >
             Get on the list
           </Link>

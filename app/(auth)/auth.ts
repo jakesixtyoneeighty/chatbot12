@@ -3,10 +3,10 @@ import NextAuth, { type DefaultSession } from "next-auth";
 import type { DefaultJWT } from "next-auth/jwt";
 import Credentials from "next-auth/providers/credentials";
 import { DUMMY_PASSWORD } from "@/lib/constants";
-import { createGuestUser, getUser } from "@/lib/db/queries";
-import { authConfig } from "./auth.config";
+import { getUser } from "@/lib/db/queries";
+import { authConfig, isRegisteredToken } from "./auth.config";
 
-export type UserType = "guest" | "regular";
+export type UserType = "regular";
 
 declare module "next-auth" {
   interface Session extends DefaultSession {
@@ -44,7 +44,7 @@ export const {
         token.type = user.type;
       }
 
-      return token;
+      return isRegisteredToken(token) ? token : null;
     },
     session({ session, token }) {
       if (session.user) {
@@ -60,16 +60,9 @@ export const {
       async authorize(credentials) {
         const email = String(credentials.email ?? "");
         const password = String(credentials.password ?? "");
-        const users = await getUser(email);
+        const [user] = await getUser(email);
 
-        if (users.length === 0) {
-          await compare(password, DUMMY_PASSWORD);
-          return null;
-        }
-
-        const [user] = users;
-
-        if (!user.password) {
+        if (!user?.password || user.isAnonymous || !user.email.includes("@")) {
           await compare(password, DUMMY_PASSWORD);
           return null;
         }
@@ -80,20 +73,12 @@ export const {
           return null;
         }
 
-        return { ...user, type: "regular" };
+        return { email: user.email, id: user.id, type: "regular" };
       },
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-    }),
-    Credentials({
-      async authorize() {
-        const [guestUser] = await createGuestUser();
-        return { ...guestUser, type: "guest" };
-      },
-      credentials: {},
-      id: "guest",
     }),
   ],
 });

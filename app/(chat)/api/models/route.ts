@@ -1,8 +1,15 @@
+import { auth } from "@/app/(auth)/auth";
 import { getAllGatewayModels, getCapabilities, isDemo } from "@/lib/ai/models";
+import { ChatbotError } from "@/lib/errors";
 
 export async function GET() {
+  const session = await auth();
+  if (!session?.user) {
+    return new ChatbotError("unauthorized:chat").toResponse();
+  }
+
   const headers = {
-    "Cache-Control": "public, max-age=86400, s-maxage=86400",
+    "Cache-Control": "private, no-store",
   };
 
   const curatedCapabilities = await getCapabilities();

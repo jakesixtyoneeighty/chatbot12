@@ -746,6 +746,7 @@ function ModelSelectorOption({
           ? "data-[selected=true]:bg-muted data-[selected=true]:text-foreground"
           : "cursor-not-allowed opacity-40 data-[selected=true]:bg-transparent data-[selected=true]:opacity-60 data-[selected=true]:ring-1 data-[selected=true]:ring-muted-foreground/30 data-[selected=true]:ring-inset"
       )}
+      keywords={[model.name, model.provider]}
       onSelect={handleSelect}
       value={model.id}
     >
@@ -802,12 +803,11 @@ function PureModelSelectorCompact({
   const capabilities: Record<string, ModelCapabilities> | undefined =
     modelsData?.capabilities ?? modelsData;
   const dynamicModels: ChatModel[] | undefined = modelsData?.models;
-  const activeModels = dynamicModels ?? chatModels;
 
   const selectedModel =
-    activeModels.find((m: ChatModel) => m.id === selectedModelId) ??
-    activeModels.find((m: ChatModel) => m.id === DEFAULT_CHAT_MODEL) ??
-    activeModels[0];
+    chatModels.find((m: ChatModel) => m.id === selectedModelId) ??
+    chatModels.find((m: ChatModel) => m.id === DEFAULT_CHAT_MODEL) ??
+    chatModels[0];
 
   return (
     <ModelSelector onOpenChange={setOpen} open={open}>

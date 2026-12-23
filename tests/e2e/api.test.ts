@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../fixtures";
 
 const CHAT_URL_REGEX = /\/chat\/[\w-]+/;
 const ERROR_TEXT_REGEX = /error|failed|trouble/i;
@@ -11,13 +11,10 @@ test.describe("Chat API Integration", () => {
     await input.fill("Hello");
     await page.getByTestId("send-button").click();
 
-    // Wait for assistant response to appear
-    const assistantMessage = page.locator("[data-role='assistant']").first();
-    await expect(assistantMessage).toBeVisible({ timeout: 30_000 });
-
-    // Verify it has some text content
-    const content = await assistantMessage.textContent();
-    expect(content?.length).toBeGreaterThan(0);
+    await expect(page.locator("[data-role='assistant']")).toContainText(
+      "Hello! How can I help you today?",
+      { timeout: 30_000 }
+    );
   });
 
   test("redirects to /chat/:id after sending message", async ({ page }) => {

@@ -39,7 +39,7 @@ const visibilities: Array<{
     label: "Backstage",
   },
   {
-    description: "Anyone with the link can tune into this session",
+    description: "Anyone signed in with the link can view this session",
     icon: <GlobeIcon />,
     id: "public",
     label: "On Air",

@@ -1,6 +1,6 @@
 import { customProvider, gateway } from "ai";
 import { isTestEnvironment } from "../constants";
-import { titleModel } from "./models";
+import { chatModels, titleModel } from "./models";
 
 export const myProvider = isTestEnvironment
   ? (() => {
@@ -10,6 +10,9 @@ export const myProvider = isTestEnvironment
       } = require("./models.mock");
       return customProvider({
         languageModels: {
+          ...Object.fromEntries(
+            chatModels.map((model) => [model.id, chatModel])
+          ),
           "chat-model": chatModel,
           "title-model": mockTitleModel,
         },

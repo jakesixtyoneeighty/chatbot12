@@ -38,7 +38,7 @@ import {
 } from "../ui/alert-dialog";
 import { Wordmark } from "./mojo";
 
-export function AppSidebar({ user }: { user: User | undefined }) {
+export function AppSidebar({ user }: { user: User }) {
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const { mutate } = useSWRConfig();
@@ -96,22 +96,18 @@ export function AppSidebar({ user }: { user: User | undefined }) {
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-          <SidebarHistory user={user} />
+          <SidebarHistory />
         </SidebarContent>
         <SidebarFooter className="gap-3 border-t border-sidebar-border p-3">
-          {user ? (
-            <>
-              <button
-                className="flex items-center gap-2 rounded-lg p-2 text-[13px] text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                onClick={handleShowDeleteAllDialog}
-                type="button"
-              >
-                <TrashIcon className="size-4" />
-                Wipe all sessions
-              </button>
-              <SidebarUserNav user={user} />
-            </>
-          ) : null}
+          <button
+            className="flex items-center gap-2 rounded-lg p-2 text-[13px] text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+            onClick={handleShowDeleteAllDialog}
+            type="button"
+          >
+            <TrashIcon className="size-4" />
+            Wipe all sessions
+          </button>
+          <SidebarUserNav user={user} />
         </SidebarFooter>
       </Sidebar>
 

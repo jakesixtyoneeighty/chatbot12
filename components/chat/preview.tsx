@@ -25,7 +25,7 @@ export function Preview() {
         className="text-sm text-muted-foreground hover:text-foreground"
         href="/"
       >
-        Continue to chat →
+        Walk straight in →
       </Link>
       <MotionControl onToggle={toggleMotion} paused={paused} />
     </div>

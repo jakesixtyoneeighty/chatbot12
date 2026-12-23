@@ -21,7 +21,7 @@ The shell displays [the greeting](../../components/chat/greeting.tsx) for an emp
 
 1. Client submits a chat message to `POST` in `app/(chat)/api/chat/route.ts`.
 2. The route validates the request body (`app/(chat)/api/chat/schema.ts`), checks BotID (`checkBotId`), IP rate limits (`lib/ratelimit.ts`), and user session/entitlements (`auth()`).
-3. Geolocation hints are extracted via `@vercel/functions` (`geolocation`) and passed as `requestHints` to `systemPrompt({ requestHints, supportsTools })` in `lib/ai/prompts.ts`, which composes `regularPrompt` (the Mojo persona system instructions), request origin hints, and (when `supportsTools` is true) `artifactsPrompt`.
+3. Geolocation hints are extracted via `@vercel/functions` (`geolocation`) and passed as `requestHints` to `systemPrompt({ requestHints, supportsTools })` in `lib/ai/prompts.ts`, which composes `regularPrompt` (the Mojo persona, host of Mojo’s Vibe House), request origin hints, and (when `supportsTools` is true) `artifactsPrompt`.
 4. `streamText` in `app/(chat)/api/chat/route.ts` streams the response using `getLanguageModel(chatModel)` with tools (`getWeather`, `createDocument`, `editDocument`, `updateDocument`, `requestSuggestions`) and persists messages/chats to Postgres via `lib/db/queries.ts`.
 
 ## Storage, Auth, External Services & Deployment

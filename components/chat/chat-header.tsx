@@ -28,14 +28,17 @@ function PureChatHeader({
     <header className="studio-header">
       <SidebarTrigger className="studio-icon" />
       <span className="header-rule" />
-      <Link aria-label="Mojo home" href="/">
+      <Link aria-label="Mojo’s Vibe House home" href="/">
         <Wordmark />
       </Link>
       <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
         {!isReadonly &&
           (isNew ? (
-            <span className="private-label" title="New chats start private">
-              <LockKeyhole size={14} /> Private
+            <span
+              className="private-label"
+              title="Fresh sessions start Backstage (private)"
+            >
+              <LockKeyhole size={14} /> Backstage
             </span>
           ) : (
             <VisibilitySelector
@@ -44,10 +47,10 @@ function PureChatHeader({
             />
           ))}
         <button
-          aria-label="Toggle color theme"
+          aria-label="Flip the lights"
           className="studio-icon theme-button"
           onClick={toggleTheme}
-          title="Toggle color theme"
+          title="Flip the lights"
           type="button"
         >
           <Sun className="hidden dark:block" />
@@ -55,7 +58,7 @@ function PureChatHeader({
         </button>
         <Link className="new-chat" href="/">
           <Plus aria-hidden="true" size={18} />
-          <span>New chat</span>
+          <span>New vibe</span>
         </Link>
       </div>
     </header>

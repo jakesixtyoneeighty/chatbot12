@@ -124,7 +124,7 @@ export function ActiveChatProvider({ children }: { children: ReactNode }) {
         toast({ description: error.message, type: "error" });
       } else {
         toast({
-          description: error.message || "Oops, an error occurred!",
+          description: error.message || "Hit a snag — something errored out.",
           type: "error",
         });
       }

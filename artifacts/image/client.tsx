@@ -6,7 +6,7 @@ import { ImageEditor } from "@/components/chat/image-editor";
 export const imageArtifact = new Artifact({
   actions: [
     {
-      description: "View Previous version",
+      description: "Previous cut",
       icon: <UndoIcon size={18} />,
       isDisabled: ({ currentVersionIndex }) => {
         if (currentVersionIndex === 0) {
@@ -20,7 +20,7 @@ export const imageArtifact = new Artifact({
       },
     },
     {
-      description: "View Next version",
+      description: "Next cut",
       icon: <RedoIcon size={18} />,
       isDisabled: ({ isCurrentVersion }) => {
         if (isCurrentVersion) {
@@ -34,7 +34,7 @@ export const imageArtifact = new Artifact({
       },
     },
     {
-      description: "Copy image to clipboard",
+      description: "Copy image",
       icon: <CopyIcon size={18} />,
       onClick: ({ content }) => {
         const img = new Image();
@@ -55,7 +55,7 @@ export const imageArtifact = new Artifact({
           }, "image/png");
         };
 
-        toast.success("Copied image to clipboard!");
+        toast.success("Image snagged to clipboard.");
       },
     },
   ],

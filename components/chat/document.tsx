@@ -10,13 +10,11 @@ const getActionText = (
 ) => {
   switch (type) {
     case "create":
-      return tense === "present" ? "Creating" : "Created";
+      return tense === "present" ? "Spinning up" : "Spun up";
     case "update":
-      return tense === "present" ? "Updating" : "Updated";
+      return tense === "present" ? "Remixing" : "Remixed";
     case "request-suggestions":
-      return tense === "present"
-        ? "Adding suggestions"
-        : "Added suggestions to";
+      return tense === "present" ? "Dropping notes" : "Dropped notes on";
     default:
       return null;
   }
@@ -38,7 +36,7 @@ function PureDocumentToolResult({
     (event: React.MouseEvent<HTMLButtonElement>) => {
       if (isReadonly) {
         toast.error(
-          "Viewing files in shared chats is currently not supported."
+          "Artifact previews aren’t unlocked in On Air shared sessions yet."
         );
         return;
       }
@@ -108,7 +106,7 @@ function PureDocumentToolCall({
     (event: React.MouseEvent<HTMLButtonElement>) => {
       if (isReadonly) {
         toast.error(
-          "Viewing files in shared chats is currently not supported."
+          "Artifact previews aren’t unlocked in On Air shared sessions yet."
         );
         return;
       }

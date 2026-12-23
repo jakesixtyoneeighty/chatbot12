@@ -135,7 +135,7 @@ export const VersionFooter = ({
             mode === "diff" && "bg-muted text-foreground"
           )}
           onClick={handleToggleMode}
-          title="Show changes"
+          title="Inspect diff"
           type="button"
         >
           <DiffIcon className="size-4" />
@@ -149,7 +149,7 @@ export const VersionFooter = ({
           onClick={handleRestore}
           type="button"
         >
-          Restore
+          Roll back
           {isMutating ? (
             <div className="animate-spin">
               <LoaderIcon size={14} />
@@ -161,7 +161,7 @@ export const VersionFooter = ({
           onClick={handleLatest}
           type="button"
         >
-          Latest
+          Latest cut
         </button>
       </div>
     </motion.div>

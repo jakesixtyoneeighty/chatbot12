@@ -25,10 +25,14 @@ export default function Page() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: router and updateSession are stable refs
   useEffect(() => {
     if (state.status === "failed") {
-      toast({ description: "Invalid credentials!", type: "error" });
+      toast({
+        description: "No dice — check that email and password.",
+        type: "error",
+      });
     } else if (state.status === "invalid_data") {
       toast({
-        description: "Failed validating your submission!",
+        description:
+          "Something looks off in those fields. Double-check and retry.",
         type: "error",
       });
     } else if (state.status === "success") {
@@ -45,19 +49,21 @@ export default function Page() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">
+        Back in the house
+      </h1>
       <p className="text-sm text-muted-foreground">
-        Sign in to your account to continue
+        Flash your pass to pick up your saved vibes
       </p>
       <AuthForm action={handleSubmit} defaultEmail={email}>
-        <SubmitButton isSuccessful={isSuccessful}>Sign in</SubmitButton>
+        <SubmitButton isSuccessful={isSuccessful}>Step inside</SubmitButton>
         <p className="text-center text-[13px] text-muted-foreground">
-          {"No account? "}
+          {"First time here? "}
           <Link
             className="text-foreground underline-offset-4 hover:underline"
             href="/register"
           >
-            Sign up
+            Get on the list
           </Link>
         </p>
       </AuthForm>

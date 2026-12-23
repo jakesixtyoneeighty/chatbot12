@@ -95,7 +95,7 @@ const codeArtifactContent: Artifact<"code", Metadata>["content"] =
 export const codeArtifact = new Artifact<"code", Metadata>({
   actions: [
     {
-      description: "Execute code",
+      description: "Run script",
       icon: <PlayIcon size={18} />,
       label: "Run",
       onClick: async ({ content, setMetadata }) => {
@@ -204,7 +204,7 @@ export const codeArtifact = new Artifact<"code", Metadata>({
       },
     },
     {
-      description: "View Previous version",
+      description: "Previous cut",
       icon: <UndoIcon size={18} />,
       isDisabled: ({ currentVersionIndex }) => {
         if (currentVersionIndex === 0) {
@@ -218,7 +218,7 @@ export const codeArtifact = new Artifact<"code", Metadata>({
       },
     },
     {
-      description: "View Next version",
+      description: "Next cut",
       icon: <RedoIcon size={18} />,
       isDisabled: ({ isCurrentVersion }) => {
         if (isCurrentVersion) {
@@ -232,11 +232,11 @@ export const codeArtifact = new Artifact<"code", Metadata>({
       },
     },
     {
-      description: "Copy code to clipboard",
+      description: "Copy code",
       icon: <CopyIcon size={18} />,
       onClick: ({ content }) => {
         navigator.clipboard.writeText(content);
-        toast.success("Copied to clipboard!");
+        toast.success("Code snagged to clipboard.");
       },
     },
   ],
@@ -266,7 +266,7 @@ export const codeArtifact = new Artifact<"code", Metadata>({
   },
   toolbar: [
     {
-      description: "Add comments",
+      description: "Drop in comments",
       icon: <MessageIcon />,
       onClick: ({ sendMessage }) => {
         sendMessage({
@@ -281,7 +281,7 @@ export const codeArtifact = new Artifact<"code", Metadata>({
       },
     },
     {
-      description: "Add logs",
+      description: "Wire up logs",
       icon: <LogsIcon />,
       onClick: ({ sendMessage }) => {
         sendMessage({

@@ -14,21 +14,23 @@ export const DUMMY_PASSWORD = generateDummyPassword();
 
 export const suggestions = [
   {
-    label: "Brainstorm",
+    label: "Cook up ideas",
     prompt:
-      "Give me five unusual ideas for a weekend project I could finish in a day.",
+      "Pitch me five weirdly fun weekend builds I could actually ship before Monday.",
   },
   {
-    label: "Write code",
-    prompt: "Show me how to code an animated sound wave in JavaScript.",
-  },
-  {
-    label: "Help me write",
+    label: "Build something",
     prompt:
-      "Help me turn a rough thought into a clear first draft. Ask me what I’m writing and who it’s for.",
+      "Code me an audio-reactive neon sound wave visualizer in JavaScript.",
   },
   {
-    label: "Surprise me",
-    prompt: "Tell me a true story from history that sounds completely made up.",
+    label: "Sharpen a draft",
+    prompt:
+      "I’ve got a rough thought that needs actual punch. Ask what I’m writing and who it’s for, then help me nail the first draft.",
+  },
+  {
+    label: "Spin the wheel",
+    prompt:
+      "Hit me with a bizarre true story from history that sounds like a total fever dream.",
   },
 ];

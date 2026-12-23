@@ -11,9 +11,12 @@ export function Greeting({ paused }: { paused: boolean }) {
         </div>
       </div>
       <h1>
-        Hey, I’m <span>Mojo.</span>
+        Mojo’s <span>Vibe House</span>
       </h1>
-      <p>What’s on your mind?</p>
+      <p>
+        The booth is live. Bring a wild idea, a stubborn bug, or late-night
+        chaos.
+      </p>
     </div>
   );
 }

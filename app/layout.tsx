@@ -7,9 +7,10 @@ import "./globals.css";
 import { SessionProvider } from "next-auth/react";
 
 export const metadata: Metadata = {
-  description: "Chat with Mojo to brainstorm, write, and code.",
+  description:
+    "Pull up to Mojo’s Vibe House — late-night riffs, sharp takes, code, and creative chaos on tap.",
   metadataBase: new URL("https://chat.vercel.ai"),
-  title: "Mojo — AI Chat",
+  title: "Mojo’s Vibe House",
 };
 
 const geist = Geist({

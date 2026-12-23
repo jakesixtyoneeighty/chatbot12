@@ -125,7 +125,7 @@ export async function POST(request: Request) {
     } else if (message?.role === "user") {
       await saveChat({
         id,
-        title: "New chat",
+        title: "Fresh vibe",
         userId: session.user.id,
         visibility: selectedVisibilityType,
       });
@@ -233,7 +233,7 @@ export async function POST(request: Request) {
           });
         };
 
-        writeWaitingStatus("waiting", "Waiting...");
+        writeWaitingStatus("waiting", "Tuning in...");
 
         healthCheckTimer = setTimeout(() => {
           getModelAvailability(chatModel)
@@ -241,14 +241,20 @@ export async function POST(request: Request) {
               if (availability === "impacted") {
                 writeWaitingStatus(
                   "health",
-                  `${modelName} may be slow or unavailable right now...`
+                  `${modelName} is dragging its feet right now — hang tight...`
                 );
               } else {
-                writeWaitingStatus("still-waiting", "Still waiting...");
+                writeWaitingStatus(
+                  "still-waiting",
+                  "Still warming up the deck..."
+                );
               }
             })
             .catch(() => {
-              writeWaitingStatus("still-waiting", "Still waiting...");
+              writeWaitingStatus(
+                "still-waiting",
+                "Still warming up the deck..."
+              );
             });
         }, HEALTH_CHECK_DELAY_MS);
 
@@ -258,7 +264,7 @@ export async function POST(request: Request) {
           }
           hasModelActivity = true;
           clearHealthCheckTimer();
-          writeWaitingStatus("thinking", "Thinking...");
+          writeWaitingStatus("thinking", "Cooking...");
         };
 
         const stopWaitingStatus = () => {
@@ -397,7 +403,7 @@ export async function POST(request: Request) {
         ) {
           return "AI Gateway requires a valid credit card on file to service requests. Please visit https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%3Fmodal%3Dadd-credit-card to add a card and unlock your free credits.";
         }
-        return "Oops, an error occurred!";
+        return "Hit a snag — something errored out in the booth.";
       },
       originalMessages: isToolApprovalFlow ? uiMessages : undefined,
     });

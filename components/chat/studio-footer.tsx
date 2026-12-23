@@ -19,10 +19,10 @@ export function useStudioMotion() {
 export function MotionControl({ paused, onToggle }: MotionProps) {
   return (
     <button
-      aria-label={paused ? "Resume animations" : "Pause animations"}
+      aria-label={paused ? "Wake the motion" : "Chill the motion"}
       className="motion-control"
       onClick={onToggle}
-      title={paused ? "Resume animations" : "Pause animations"}
+      title={paused ? "Wake the motion" : "Chill the motion"}
       type="button"
     >
       <Signal />
@@ -39,17 +39,17 @@ export function StudioFooter({ paused, onToggle }: MotionProps) {
           <kbd>
             <CornerDownLeft size={12} />
           </kbd>{" "}
-          Send
+          Drop it
         </span>
         <span>
           <kbd>Shift</kbd>
           <kbd>
             <CornerDownLeft size={12} />
           </kbd>{" "}
-          New line
+          Line break
         </span>
         <span>
-          <kbd>/</kbd> Commands
+          <kbd>/</kbd> Deck cmds
         </span>
       </div>
       <MotionControl onToggle={onToggle} paused={paused} />

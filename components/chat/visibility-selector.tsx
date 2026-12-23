@@ -33,16 +33,16 @@ const visibilities: Array<{
   icon: ReactNode;
 }> = [
   {
-    description: "Only you can access this chat",
+    description: "Just you and Mojo — nobody else gets in",
     icon: <LockIcon />,
     id: "private",
-    label: "Private",
+    label: "Backstage",
   },
   {
-    description: "Anyone with the link can access this chat",
+    description: "Anyone with the link can tune into this session",
     icon: <GlobeIcon />,
     id: "public",
-    label: "Public",
+    label: "On Air",
   },
 ];
 

@@ -343,7 +343,7 @@ function PureArtifact({
                 {isContentDirty ? (
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <div className="size-1.5 animate-pulse rounded-full bg-amber-500" />
-                    Saving...
+                    Locking it in...
                   </div>
                 ) : document ? (
                   <div className="text-xs text-muted-foreground">
@@ -354,7 +354,7 @@ function PureArtifact({
                     <div className="animate-spin">
                       <LoaderIcon size={12} />
                     </div>
-                    Generating...
+                    Spinning it up...
                   </div>
                 ) : (
                   <div className="h-3 w-24 animate-pulse rounded bg-muted-foreground/10" />

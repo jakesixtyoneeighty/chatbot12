@@ -23,43 +23,43 @@ export type SlashCommand = {
 export const slashCommands: SlashCommand[] = [
   {
     action: "new",
-    description: "Start a new chat",
+    description: "Spin up a fresh vibe",
     icon: <PenSquareIcon className="size-3.5" />,
     name: "new",
   },
   {
     action: "clear",
-    description: "Clear current chat",
+    description: "Clear the floor",
     icon: <Trash2Icon className="size-3.5" />,
     name: "clear",
   },
   {
     action: "rename",
-    description: "Rename current chat",
+    description: "Retitle this session",
     icon: <PenLineIcon className="size-3.5" />,
     name: "rename",
   },
   {
     action: "model",
-    description: "Change the AI model",
+    description: "Swap the brain on deck",
     icon: <ListIcon className="size-3.5" />,
     name: "model",
   },
   {
     action: "theme",
-    description: "Toggle dark/light mode",
+    description: "Flip the house lights",
     icon: <PaletteIcon className="size-3.5" />,
     name: "theme",
   },
   {
     action: "delete",
-    description: "Delete current chat",
+    description: "Toss this session",
     icon: <XIcon className="size-3.5" />,
     name: "delete",
   },
   {
     action: "purge",
-    description: "Delete all chats",
+    description: "Nuke the whole vault",
     icon: <BombIcon className="size-3.5" />,
     name: "purge",
   },
@@ -149,7 +149,7 @@ export function SlashCommandMenu({
       ref={menuRef}
     >
       <div className="px-4 py-2.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-        Commands
+        Deck Commands
       </div>
       <div className="command-choices overflow-y-auto pb-1">
         {filtered.map((cmd, index) => (

@@ -70,7 +70,11 @@ export class ChatbotError extends Error {
       });
 
       return Response.json(
-        { code: "", message: "Something went wrong. Please try again later." },
+        {
+          code: "",
+          message:
+            "Something went sideways — error in the booth. Try again in a bit.",
+        },
         { status: statusCode }
       );
     }
@@ -81,43 +85,43 @@ export class ChatbotError extends Error {
 
 export function getMessageByErrorCode(errorCode: ErrorCode): string {
   if (errorCode.includes("database")) {
-    return "An error occurred while executing a database query.";
+    return "Database error while checking the vault.";
   }
 
   switch (errorCode) {
     case "bad_request:api":
-      return "The request couldn't be processed. Please check your input and try again.";
+      return "That request came in crooked. Check your input and run it back.";
 
     case "bad_request:activate_gateway":
       return "AI Gateway requires a valid credit card on file to service requests. Please visit https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%3Fmodal%3Dadd-credit-card to add a card and unlock your free credits.";
 
     case "unauthorized:auth":
-      return "You need to sign in before continuing.";
+      return "Hold up — sign in before stepping inside.";
     case "forbidden:auth":
-      return "Your account does not have access to this feature.";
+      return "Your pass doesn’t cover this room.";
 
     case "rate_limit:chat":
-      return "You've reached the message limit. Come back in 1 hour to continue chatting.";
+      return "Whoa, easy on the mic — you hit the hourly cap. Swing back in an hour.";
     case "not_found:chat":
-      return "The requested chat was not found. Please check the chat ID and try again.";
+      return "Couldn’t find that session in the vault. Double-check the link.";
     case "forbidden:chat":
-      return "This chat belongs to another user. Please check the chat ID and try again.";
+      return "That session’s backstage for someone else.";
     case "unauthorized:chat":
-      return "You need to sign in to view this chat. Please sign in and try again.";
+      return "Sign in to tune into this session.";
     case "offline:chat":
-      return "We're having trouble sending your message. Please check your internet connection and try again.";
+      return "Having trouble reaching the booth. Check your connection and try again.";
 
     case "not_found:document":
-      return "The requested document was not found. Please check the document ID and try again.";
+      return "That artifact isn’t in the vault. Double-check the link.";
     case "forbidden:document":
-      return "This document belongs to another user. Please check the document ID and try again.";
+      return "That artifact belongs to somebody else’s session.";
     case "unauthorized:document":
-      return "You need to sign in to view this document. Please sign in and try again.";
+      return "Sign in to open that artifact.";
     case "bad_request:document":
-      return "The request to create or update the document was invalid. Please check your input and try again.";
+      return "That artifact edit didn’t come through clean. Give it another go.";
 
     default:
-      return "Something went wrong. Please try again later.";
+      return "Something went sideways — error in the booth. Give it another shot.";
   }
 }
 

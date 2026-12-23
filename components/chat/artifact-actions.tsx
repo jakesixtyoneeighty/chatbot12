@@ -40,7 +40,7 @@ function ArtifactActionButton({
     try {
       await Promise.resolve(action.onClick(actionContext));
     } catch {
-      toast.error("Failed to execute action");
+      toast.error("Action hit a snag.");
     } finally {
       setIsLoading(false);
     }
@@ -117,7 +117,7 @@ function PureArtifactActions({
             action={action}
             actionContext={actionContext}
             disabled={disabled}
-            isActive={mode === "diff" && action.description === "View changes"}
+            isActive={mode === "diff" && action.description === "Inspect diff"}
             key={action.description}
             setIsLoading={setIsLoading}
           />

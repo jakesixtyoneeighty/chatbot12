@@ -13,7 +13,7 @@ async function signOutAction() {
 export const SignOutForm = () => (
   <Form action={signOutAction} className="w-full">
     <button className="w-full px-1 py-0.5 text-left text-red-500" type="submit">
-      Sign out
+      Clock out
     </button>
   </Form>
 );

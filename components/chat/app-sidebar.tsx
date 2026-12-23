@@ -68,14 +68,14 @@ export function AppSidebar({ user }: { user: User | undefined }) {
       method: "DELETE",
     });
 
-    toast.success("All chats deleted");
+    toast.success("Vault cleared — all sessions wiped.");
   }, [mutate, router]);
 
   return (
     <>
       <Sidebar className="studio-sidebar" collapsible="offcanvas">
         <SidebarHeader className="flex-row items-center justify-between p-4">
-          <Link href="/" onClick={closeMobile}>
+          <Link className="min-w-0" href="/" onClick={closeMobile}>
             <Wordmark />
           </Link>
           <SidebarTrigger className="studio-icon" />
@@ -90,7 +90,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                     onClick={handleNewChat}
                   >
                     <Plus />
-                    <span>New chat</span>
+                    <span>New vibe</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -107,7 +107,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
                 type="button"
               >
                 <TrashIcon className="size-4" />
-                Delete all chats
+                Wipe all sessions
               </button>
               <SidebarUserNav user={user} />
             </>
@@ -121,16 +121,16 @@ export function AppSidebar({ user }: { user: User | undefined }) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete all chats?</AlertDialogTitle>
+            <AlertDialogTitle>Wipe every session?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete all
-              your chats and remove them from our servers.
+              No undo button on this one. Every saved session in the vault gets
+              cleared out for good.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Never mind</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteAll}>
-              Delete All
+              Wipe it all
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

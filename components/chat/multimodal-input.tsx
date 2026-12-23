@@ -174,7 +174,7 @@ function PureMultimodalInput({
           setMessages(() => []);
           break;
         case "rename":
-          toast("Rename is available from the sidebar chat menu.");
+          toast("Rename lives in the vault menu on the sidebar.");
           break;
         case "model": {
           const modelBtn = document.querySelector<HTMLButtonElement>(
@@ -187,24 +187,24 @@ function PureMultimodalInput({
           setTheme(resolvedTheme === "dark" ? "light" : "dark");
           break;
         case "delete":
-          toast("Delete this chat?", {
+          toast("Toss this session?", {
             action: {
-              label: "Delete",
+              label: "Toss it",
               onClick: () => {
                 fetch(
                   `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/chat?id=${chatId}`,
                   { method: "DELETE" }
                 );
                 router.push("/");
-                toast.success("Chat deleted");
+                toast.success("Session tossed.");
               },
             },
           });
           break;
         case "purge":
-          toast("Delete all chats?", {
+          toast("Wipe every session in the vault?", {
             action: {
-              label: "Delete all",
+              label: "Wipe it all",
               onClick: () => {
                 fetch(
                   `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/history`,
@@ -213,7 +213,7 @@ function PureMultimodalInput({
                   }
                 );
                 router.push("/");
-                toast.success("All chats deleted");
+                toast.success("Vault cleared — all sessions wiped.");
               },
             },
           });
@@ -292,7 +292,7 @@ function PureMultimodalInput({
       const { error } = await response.json();
       toast.error(error);
     } catch {
-      toast.error("Failed to upload file, please try again!");
+      toast.error("Upload tripped up — give it another shot.");
     }
   }, []);
 
@@ -314,7 +314,7 @@ function PureMultimodalInput({
           ...successfullyUploadedAttachments,
         ]);
       } catch {
-        toast.error("Failed to upload files");
+        toast.error("Couldn’t upload those files.");
       } finally {
         setUploadQueue([]);
       }
@@ -360,7 +360,7 @@ function PureMultimodalInput({
           ...(successfullyUploadedAttachments as Attachment[]),
         ]);
       } catch {
-        toast.error("Failed to upload pasted image(s)");
+        toast.error("Couldn’t upload the pasted image.");
       } finally {
         setUploadQueue([]);
       }
@@ -405,7 +405,9 @@ function PureMultimodalInput({
     if (status === "ready" || status === "error") {
       submitForm();
     } else {
-      toast.error("Please wait for the model to finish its response!");
+      toast.error(
+        "Hold up — Mojo’s still mid-riff. Let him finish or cut the mic."
+      );
     }
   }, [attachments.length, handleSlashSelect, input, status, submitForm]);
 
@@ -457,13 +459,13 @@ function PureMultimodalInput({
     <div className={cn("relative flex w-full flex-col", className)}>
       {editingMessage && onCancelEdit ? (
         <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
-          <span>Editing message</span>
+          <span>Remixing your message</span>
           <button
             className="rounded px-1.5 py-0.5 text-muted-foreground/50 transition-colors hover:bg-muted hover:text-foreground"
             onMouseDown={handleCancelEditMouseDown}
             type="button"
           >
-            Cancel
+            Bail
           </button>
         </div>
       ) : null}
@@ -517,13 +519,15 @@ function PureMultimodalInput({
           </div>
         )}
         <PromptInputTextarea
-          aria-label="Message Mojo"
+          aria-label="Message Mojo’s Vibe House"
           className="composer-text"
           data-testid="multimodal-input"
           onChange={handleInput}
           onKeyDown={handleTextareaKeyDown}
           placeholder={
-            editingMessage ? "Edit your message..." : "Ask Mojo anything..."
+            editingMessage
+              ? "Tweak your message..."
+              : "Drop a thought, a bug, or a hot take..."
           }
           ref={textareaRef}
           value={input}
@@ -545,7 +549,7 @@ function PureMultimodalInput({
             <StopButton setMessages={setMessages} stop={stop} />
           ) : (
             <PromptInputSubmit
-              aria-label="Send message"
+              aria-label="Drop it"
               className="send-button"
               data-testid="send-button"
               disabled={!input.trim() || uploadQueue.length > 0}
@@ -651,15 +655,15 @@ function PureAttachmentsButton({
 
   return (
     <Button
-      aria-label="Attach files"
+      aria-label="Drop in files"
       className="attach-button"
       data-testid="attachments-button"
       disabled={status !== "ready" || !hasVision}
       onClick={handleClick}
       title={
         hasVision
-          ? "Attach files"
-          : "Choose a model with vision to attach files"
+          ? "Drop in files or images"
+          : "Pick a vision-ready brain to attach files"
       }
       type="button"
       variant="ghost"
@@ -735,20 +739,14 @@ function ModelSelectorOption({
         {capabilities?.[model.id]?.tools
           ? maybeWithTooltip(
               <WrenchIcon className="size-3.5" />,
-              "Supports tool use"
+              "Can run tools"
             )
           : null}
         {capabilities?.[model.id]?.vision
-          ? maybeWithTooltip(
-              <EyeIcon className="size-3.5" />,
-              "Supports vision"
-            )
+          ? maybeWithTooltip(<EyeIcon className="size-3.5" />, "Sees images")
           : null}
         {capabilities?.[model.id]?.reasoning
-          ? maybeWithTooltip(
-              <BrainIcon className="size-3.5" />,
-              "Supports reasoning"
-            )
+          ? maybeWithTooltip(<BrainIcon className="size-3.5" />, "Deep thinker")
           : null}
         {!curated && <LockIcon className="size-3 text-muted-foreground/50" />}
       </div>
@@ -765,7 +763,7 @@ function ModelSelectorOption({
         <div className="w-full cursor-not-allowed">{option}</div>
       </TooltipTrigger>
       <TooltipContent side="right" sideOffset={8}>
-        This model is not available in the demo.
+        Locked out of the booth in this demo.
       </TooltipContent>
     </Tooltip>
   );
@@ -810,7 +808,7 @@ function PureModelSelectorCompact({
         </Button>
       </ModelSelectorTrigger>
       <ModelSelectorContent commandDefaultValue={selectedModel.id}>
-        <ModelSelectorInput placeholder="Search models..." />
+        <ModelSelectorInput placeholder="Find a brain..." />
         <ModelSelectorList>
           {(() => {
             const curatedIds = new Set(chatModels.map((m) => m.id));
@@ -873,9 +871,7 @@ function PureModelSelectorCompact({
             return sortedKeys.map((key) => (
               <ModelSelectorGroup
                 heading={
-                  key === "_available"
-                    ? "Available"
-                    : (providerNames[key] ?? key)
+                  key === "_available" ? "On Deck" : (providerNames[key] ?? key)
                 }
                 key={key}
               >
@@ -919,7 +915,7 @@ function PureStopButton({
 
   return (
     <Button
-      aria-label="Stop generating"
+      aria-label="Cut the mic"
       className="send-button"
       data-testid="stop-button"
       onClick={handleClick}

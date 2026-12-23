@@ -43,7 +43,8 @@ export function SidebarUserNav({ user }: { user: User }) {
   const handleAuthClick = useCallback(() => {
     if (status === "loading") {
       toast({
-        description: "Checking authentication status, please try again!",
+        description:
+          "Hold up — still checking your pass. Try that again in a second.",
         type: "error",
       });
 
@@ -90,7 +91,7 @@ export function SidebarUserNav({ user }: { user: User }) {
                   {isGuest ? "G" : user.email?.[0]?.toUpperCase()}
                 </div>
                 <span className="truncate text-[13px]" data-testid="user-email">
-                  {isGuest ? "Guest" : user?.email}
+                  {isGuest ? "Drop-in Guest" : user?.email}
                 </span>
                 <ChevronUp className="ml-auto size-3.5 text-sidebar-foreground/50" />
               </SidebarMenuButton>
@@ -106,7 +107,7 @@ export function SidebarUserNav({ user }: { user: User }) {
               data-testid="user-nav-item-theme"
               onSelect={handleThemeSelect}
             >
-              {`Toggle ${resolvedTheme === "light" ? "dark" : "light"} mode`}
+              {`Switch to ${resolvedTheme === "light" ? "night" : "day"} lights`}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild data-testid="user-nav-item-auth">
@@ -115,7 +116,7 @@ export function SidebarUserNav({ user }: { user: User }) {
                 onClick={handleAuthClick}
                 type="button"
               >
-                {isGuest ? "Login to your account" : "Sign out"}
+                {isGuest ? "Sign in (VIP pass)" : "Clock out"}
               </button>
             </DropdownMenuItem>
           </DropdownMenuContent>

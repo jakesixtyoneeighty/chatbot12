@@ -24,16 +24,27 @@ export default function Page() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: router and updateSession are stable refs
   useEffect(() => {
     if (state.status === "user_exists") {
-      toast({ description: "Account already exists!", type: "error" });
+      toast({
+        description:
+          "You’re already on the list — try stepping inside instead.",
+        type: "error",
+      });
     } else if (state.status === "failed") {
-      toast({ description: "Failed to create account!", type: "error" });
+      toast({
+        description: "Couldn’t mint your pass right now. Give it another shot.",
+        type: "error",
+      });
     } else if (state.status === "invalid_data") {
       toast({
-        description: "Failed validating your submission!",
+        description:
+          "Something looks off in those fields. Double-check and retry.",
         type: "error",
       });
     } else if (state.status === "success") {
-      toast({ description: "Account created!", type: "success" });
+      toast({
+        description: "You’re on the list — welcome to Mojo’s Vibe House!",
+        type: "success",
+      });
       setIsSuccessful(true);
       updateSession();
       router.refresh();
@@ -47,17 +58,19 @@ export default function Page() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Create account</h1>
-      <p className="text-sm text-muted-foreground">Get started for free</p>
+      <h1 className="text-2xl font-semibold tracking-tight">Get on the list</h1>
+      <p className="text-sm text-muted-foreground">
+        Free entry — stash every session in the vault
+      </p>
       <AuthForm action={handleSubmit} defaultEmail={email}>
-        <SubmitButton isSuccessful={isSuccessful}>Sign up</SubmitButton>
+        <SubmitButton isSuccessful={isSuccessful}>Claim pass</SubmitButton>
         <p className="text-center text-[13px] text-muted-foreground">
-          {"Have an account? "}
+          {"Already a regular? "}
           <Link
             className="text-foreground underline-offset-4 hover:underline"
             href="/login"
           >
-            Sign in
+            Step inside
           </Link>
         </p>
       </AuthForm>

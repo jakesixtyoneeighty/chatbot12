@@ -151,7 +151,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
       { method: "DELETE" }
     );
 
-    toast.success("Chat deleted");
+    toast.success("Session tossed.");
   }, [deleteId, mutate, pathname, router]);
 
   const handleShowDeleteDialog = useCallback((chatId: string) => {
@@ -170,7 +170,8 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
       <SidebarGroup className="group-data-[collapsible=icon]:hidden">
         <SidebarGroupContent>
           <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-[13px] text-muted-foreground">
-            Login to save and revisit previous chats!
+            Sign in to stash your sessions in the vault and pick them back up
+            later.
           </div>
         </SidebarGroupContent>
       </SidebarGroup>
@@ -181,7 +182,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     return (
       <SidebarGroup className="group-data-[collapsible=icon]:hidden">
         <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/70">
-          History
+          Session Vault
         </SidebarGroupLabel>
         <SidebarGroupContent>
           <div className="flex flex-col gap-0.5 px-1">
@@ -210,11 +211,11 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     return (
       <SidebarGroup className="group-data-[collapsible=icon]:hidden">
         <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/70">
-          History
+          Session Vault
         </SidebarGroupLabel>
         <SidebarGroupContent>
           <div className="flex w-full flex-row items-center justify-center gap-2 px-2 text-[13px] text-muted-foreground">
-            Your chats will appear here.
+            Vault’s empty. Start a vibe and it’ll land right here.
           </div>
         </SidebarGroupContent>
       </SidebarGroup>
@@ -225,7 +226,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     <>
       <SidebarGroup className="group-data-[collapsible=icon]:hidden">
         <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/70">
-          History
+          Session Vault
         </SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
@@ -276,7 +277,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                       {groupedChats.lastWeek.length > 0 && (
                         <div>
                           <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/70">
-                            Last 7 days
+                            This week
                           </div>
                           {groupedChats.lastWeek.map((chat) => (
                             <ChatItem
@@ -293,7 +294,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                       {groupedChats.lastMonth.length > 0 && (
                         <div>
                           <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/70">
-                            Last 30 days
+                            This month
                           </div>
                           {groupedChats.lastMonth.map((chat) => (
                             <ChatItem
@@ -310,7 +311,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                       {groupedChats.older.length > 0 && (
                         <div>
                           <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/70">
-                            Older
+                            Deep cuts
                           </div>
                           {groupedChats.older.map((chat) => (
                             <ChatItem
@@ -336,7 +337,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
               <div className="animate-spin">
                 <LoaderIcon />
               </div>
-              <div className="text-[11px]">Loading...</div>
+              <div className="text-[11px]">Digging deeper...</div>
             </div>
           )}
         </SidebarGroupContent>
@@ -345,16 +346,16 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
       <AlertDialog onOpenChange={setShowDeleteDialog} open={showDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>Toss this session?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your
-              chat and remove it from our servers.
+              Once it’s gone, it’s gone. This permanently clears this session
+              from the vault.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete}>
-              Continue
+              Toss it
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

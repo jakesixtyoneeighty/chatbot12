@@ -16,7 +16,7 @@ export function Wordmark() {
   return (
     <span className="wordmark">
       <Signal />
-      Mojo
+      Mojo’s Vibe House
     </span>
   );
 }

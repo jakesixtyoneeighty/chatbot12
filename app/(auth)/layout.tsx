@@ -16,7 +16,7 @@ export default function AuthLayout({
           href="/"
         >
           <ArrowLeftIcon size={16} />
-          Back
+          Back to the house
         </Link>
         <div className="m-auto flex w-full max-w-sm flex-col gap-2 py-10">
           <Wordmark />

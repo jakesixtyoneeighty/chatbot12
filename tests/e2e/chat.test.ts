@@ -60,12 +60,12 @@ test.describe("Chat Input Features", () => {
   });
 });
 
-test.describe("Mojo studio", () => {
+test.describe("Mojo’s Vibe House", () => {
   test("animation preference survives refresh", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
-    await page.getByRole("button", { name: "Pause animations" }).click();
-    const resume = page.getByRole("button", { name: "Resume animations" });
+    await page.getByRole("button", { name: "Chill the motion" }).click();
+    const resume = page.getByRole("button", { name: "Wake the motion" });
     await expect(resume).toBeVisible();
     await page.reload();
     await expect(resume).toBeVisible();

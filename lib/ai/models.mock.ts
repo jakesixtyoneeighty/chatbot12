@@ -29,6 +29,16 @@ function getResponseForPrompt(prompt: unknown): string {
   return mockResponses.default;
 }
 
+function profileStatus(prompt: LanguageModelV3CallOptions["prompt"]) {
+  const system = prompt.find((message) => message.role === "system");
+  if (!system?.content.includes("<user_profile>")) {
+    return "No profile supplied.";
+  }
+  return system.content.includes('"name":"River"')
+    ? "Test profile received."
+    : "Unexpected profile.";
+}
+
 const createMockModel = (): LanguageModel =>
   ({
     defaultObjectGenerationMode: "tool",
@@ -40,6 +50,11 @@ const createMockModel = (): LanguageModel =>
     }),
     doStream: ({ prompt, tools = [] }: LanguageModelV3CallOptions) => {
       const lastMessage = prompt.at(-1);
+      const checkProfile =
+        lastMessage?.role === "user" &&
+        lastMessage.content.some(
+          (part) => part.type === "text" && part.text === "Check test profile"
+        );
       const search =
         lastMessage?.role === "user" &&
         lastMessage.content.some(
@@ -51,9 +66,11 @@ const createMockModel = (): LanguageModel =>
         (item) =>
           item.type === "provider" && item.id === "gateway.perplexity_search"
       );
-      const response = search
-        ? tools.map((item) => item.name).join(", ")
-        : getResponseForPrompt(lastMessage);
+      const response = checkProfile
+        ? profileStatus(prompt)
+        : search
+          ? tools.map((item) => item.name).join(", ")
+          : getResponseForPrompt(lastMessage);
       const words = response.split(" ");
 
       return {

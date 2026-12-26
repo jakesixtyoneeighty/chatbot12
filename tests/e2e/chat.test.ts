@@ -69,6 +69,7 @@ test.describe("Mojo’s Vibe House", () => {
     await expect(resume).toBeVisible();
     await page.reload();
     await expect(resume).toBeVisible();
+    await expect(page.locator(".host .mojo")).toHaveCount(1);
     await expect(page.locator(".host .mojo")).toHaveCSS(
       "animation-play-state",
       "paused"

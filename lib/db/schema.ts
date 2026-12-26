@@ -10,6 +10,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import type { UserProfile } from "@/lib/profile";
 
 export const user = pgTable("User", {
   createdAt: timestamp("createdAt").notNull().defaultNow(),
@@ -24,6 +25,13 @@ export const user = pgTable("User", {
 });
 
 export type User = InferSelectModel<typeof user>;
+
+export const userProfile = pgTable("UserProfile", {
+  profile: json("profile").$type<UserProfile>().notNull(),
+  userId: uuid("userId")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+});
 
 export const chat = pgTable("Chat", {
   createdAt: timestamp("createdAt").notNull(),

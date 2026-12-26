@@ -37,16 +37,25 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import { Wordmark } from "./mojo";
+import { ProfileDialog } from "./profile-dialog";
 
 export function AppSidebar({ user }: { user: User }) {
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const { mutate } = useSWRConfig();
   const [showDeleteAllDialog, setShowDeleteAllDialog] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
 
   const closeMobile = useCallback(() => {
     setOpenMobile(false);
   }, [setOpenMobile]);
+
+  const openProfile = useCallback(() => {
+    closeMobile();
+    setShowProfile(true);
+  }, [closeMobile]);
+
+  const closeProfile = useCallback(() => setShowProfile(false), []);
 
   const handleNewChat = useCallback(() => {
     setOpenMobile(false);
@@ -107,10 +116,11 @@ export function AppSidebar({ user }: { user: User }) {
             <TrashIcon className="size-4" />
             Wipe all sessions
           </button>
-          <SidebarUserNav user={user} />
+          <SidebarUserNav onOpenProfile={openProfile} user={user} />
         </SidebarFooter>
       </Sidebar>
 
+      {showProfile ? <ProfileDialog onClose={closeProfile} /> : null}
       <AlertDialog
         onOpenChange={setShowDeleteAllDialog}
         open={showDeleteAllDialog}

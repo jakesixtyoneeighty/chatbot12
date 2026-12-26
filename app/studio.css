@@ -221,6 +221,7 @@ button:enabled,
 }
 
 .new-chat,
+.profile-save,
 .auth-panel form button {
   position: relative;
   height: 39px;
@@ -270,6 +271,33 @@ button:enabled,
 .studio-sidebar {
   border-right: 1px solid var(--border);
 }
+
+.profile-dialog {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--deck);
+}
+
+.profile-dialog label {
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.profile-dialog :is(input, textarea) {
+  font-weight: 400;
+  background-color: color-mix(in srgb, var(--background) 60%, var(--card));
+}
+
+.profile-save:hover {
+  filter: brightness(1.1);
+}
+
+@media (max-width: 360px) {
+  .profile-dialog form button {
+    padding-inline: 8px;
+  }
+}
+
 [data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-container"] {
   visibility: hidden;
   transition:

@@ -35,6 +35,7 @@ import {
   getChatById,
   getMessageCountByUserId,
   getMessagesByChatId,
+  getUserProfile,
   saveChat,
   saveMessages,
   updateChatTitleById,
@@ -193,10 +194,17 @@ export async function POST(request: Request) {
     }
 
     const modelConfig = chatModels.find((m) => m.id === chatModel);
-    const { reasoning: isReasoningModel } =
-      await getModelCapabilities(chatModel);
-
-    const modelMessages = await convertToModelMessages(uiMessages);
+    const [{ reasoning: isReasoningModel }, modelMessages, profile] =
+      await Promise.all([
+        getModelCapabilities(chatModel),
+        convertToModelMessages(uiMessages),
+        getUserProfile(session.user.id).catch(() => {
+          console.warn(
+            "Profile unavailable. Continuing chat without personalization."
+          );
+          return {};
+        }),
+      ]);
 
     const stream = createUIMessageStream({
       execute: async ({ writer: dataStream }) => {
@@ -269,7 +277,7 @@ export async function POST(request: Request) {
         };
 
         const result = streamText({
-          instructions: systemPrompt({ requestHints }),
+          instructions: systemPrompt({ profile, requestHints }),
           messages: modelMessages,
           model: getLanguageModel(chatModel),
           onAbort() {
@@ -298,6 +306,7 @@ export async function POST(request: Request) {
           telemetry: {
             functionId: "stream-text",
             isEnabled: isProductionEnvironment,
+            recordInputs: Object.keys(profile).length === 0,
           },
           tools: {
             ...basicTools,

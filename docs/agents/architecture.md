@@ -17,6 +17,12 @@
 
 The shell displays [the greeting](../../components/chat/greeting.tsx) for an empty, loaded chat and [the thread](../../components/chat/messages.tsx) once messages arrive. [The composer](../../components/chat/multimodal-input.tsx) remains mounted in both states, backed by a docked audio-reactive [SoundWave](../../components/chat/sound-wave.tsx) ribbon once a thread starts. Shared pointer/holographic spotlight tracking and pulse/burst events live in [vibe-fx.ts](../../components/chat/vibe-fx.ts) and render through [VibeBurst](../../components/chat/vibe-burst.tsx). Sending from the composer or a [prompt starter](../../components/chat/suggested-actions.tsx) updates the URL and calls the same transport. The [authentication preview](../../components/chat/preview.tsx) shows Mojo and motion controls without the composer or prompt starters.
 
+## Optional profiles
+
+The [sidebar account menu](../../components/chat/sidebar-user-nav.tsx) opens the [profile dialog](../../components/chat/profile-dialog.tsx). It loads the current answers on open. [GET and PUT /api/profile](../../app/(chat)/api/profile/route.ts) derive the account from Auth.js. PUT replaces the full profile after [validation](../../lib/profile.ts). [The queries](../../lib/db/queries.ts) store nonblank answers as JSON in [UserProfile](../../lib/db/migrations/0001_user_profile.sql), keyed by user ID. Saving empty answers deletes the row. Clearing chat history leaves the profile intact.
+
+On each authorized message the [chat route](../../app/(chat)/api/chat/route.ts) reads that account’s profile alongside model capability discovery. [The main prompt](../../lib/ai/prompts.ts) includes populated answers as untrusted JSON for the selected model. Missing profiles and failed lookups leave the prompt unchanged. The route disables AI SDK input recording for personalized requests. Profile data stays out of title generation and stored message inputs. Generated replies can still reference it, including in shared chats.
+
 ## Representative Flow: Chat Request & Streaming
 
 1. Client submits a chat message to `POST` in `app/(chat)/api/chat/route.ts`.

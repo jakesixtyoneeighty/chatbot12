@@ -71,6 +71,8 @@ test.describe("Registered access", () => {
       request.get("/api/history"),
       request.get(`/api/messages?chatId=${chatId}`),
       request.get("/api/models"),
+      request.get("/api/profile"),
+      request.put("/api/profile", { data: {} }),
       request.get(`/api/chat/${chatId}/stream`),
       request.post("/api/chat", { data: {} }),
       request.post("/api/files/upload"),

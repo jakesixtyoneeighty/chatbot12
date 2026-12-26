@@ -16,6 +16,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import type { ArtifactKind } from "@/components/chat/artifact";
 import type { VisibilityType } from "@/components/chat/visibility-selector";
+import type { UserProfile } from "@/lib/profile";
 import { ChatbotError } from "../errors";
 import {
   type Chat,
@@ -28,6 +29,7 @@ import {
   suggestion,
   type User,
   user,
+  userProfile,
   vote,
 } from "./schema";
 import { generateHashedPassword } from "./utils";
@@ -52,6 +54,38 @@ export async function createUser(email: string, password: string) {
     throw new ChatbotError("bad_request:database", {
       cause: error,
     });
+  }
+}
+
+export async function getUserProfile(userId: string): Promise<UserProfile> {
+  try {
+    const [row] = await db
+      .select({ profile: userProfile.profile })
+      .from(userProfile)
+      .where(eq(userProfile.userId, userId));
+    return row?.profile ?? {};
+  } catch (error) {
+    throw new ChatbotError("bad_request:database", { cause: error });
+  }
+}
+
+export async function saveUserProfile(
+  userId: string,
+  profile: UserProfile
+): Promise<void> {
+  try {
+    if (Object.keys(profile).length === 0) {
+      await db.delete(userProfile).where(eq(userProfile.userId, userId));
+      return;
+    }
+
+    await db
+      .insert(userProfile)
+      .values({ profile, userId })
+      .onConflictDoUpdate({ set: { profile }, target: userProfile.userId });
+  } catch {
+    // biome-ignore lint/style/useErrorCause: Drizzle errors include private profile values in query parameters.
+    throw new ChatbotError("bad_request:database");
   }
 }
 

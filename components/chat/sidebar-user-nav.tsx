@@ -28,7 +28,13 @@ function emailToHue(email: string): number {
   return Math.abs(hash) % 360;
 }
 
-export function SidebarUserNav({ user }: { user: User }) {
+export function SidebarUserNav({
+  onOpenProfile,
+  user,
+}: {
+  onOpenProfile: () => void;
+  user: User;
+}) {
   const { status } = useSession();
   const { setTheme, resolvedTheme } = useTheme();
 
@@ -92,6 +98,9 @@ export function SidebarUserNav({ user }: { user: User }) {
             data-testid="user-nav-menu"
             side="top"
           >
+            <DropdownMenuItem className="text-[13px]" onSelect={onOpenProfile}>
+              Your profile
+            </DropdownMenuItem>
             <DropdownMenuItem
               className="cursor-pointer text-[13px]"
               data-testid="user-nav-item-theme"

@@ -29,6 +29,8 @@ Start in [ChatShell](components/chat/shell.tsx) for chat layout and [studio.css]
 
 Chat pages and APIs require a registered session, including shared links. Keep checks in the [request proxy](proxy.ts) and in server code via [Auth.js](app/(auth)/auth.ts).
 
+The sidebar account menu opens [Your profile](components/chat/profile-dialog.tsx). Keep [profile reads and writes](app/(chat)/api/profile/route.ts) scoped to the session. Only the main chat prompt receives saved answers. Apply [the profile migration](lib/db/migrations/0001_user_profile.sql) through the normal migration runner.
+
 ## Constraints Before Editing
 
 - Preserve existing formatting and lint compliance: `biome.jsonc` extends `ultracite/biome/core`, `ultracite/biome/next`, and `ultracite/biome/react`. See `.cursor/rules/ultracite.mdc` for the full Ultracite rule set.

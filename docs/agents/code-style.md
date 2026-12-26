@@ -28,4 +28,5 @@
 - Model definitions and capability lookups belong in `lib/ai/models.ts`.
 - Register stateless chat tools in [basic.ts](../../lib/ai/tools/basic.ts). [ChatTools](../../lib/types.ts) infers their UI types. Keep tools requiring a session or stream writer in the chat route. Handle results and failures in [message.tsx](../../components/chat/message.tsx). Update [the mock stream](../../lib/ai/models.mock.ts) and [tool tests](../../tests/e2e/tools.test.ts) when the tool contract changes.
 - Database schema and queries belong in `lib/db/schema.ts` and `lib/db/queries.ts`.
+- For profile fields, share [validation and length limits](../../lib/profile.ts) between the [dialog](../../components/chat/profile-dialog.tsx) and [API](../../app/(chat)/api/profile/route.ts). Extend the [profile tests](../../tests/e2e/profile.test.ts) to check the prompt boundary and saved state. The mock provider reports whether the test profile arrived without echoing the profile into chat.
 - Error types should reuse `ChatbotError` in `lib/errors.ts`.

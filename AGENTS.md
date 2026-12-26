@@ -23,6 +23,8 @@ Run all commands from the repository root with `pnpm` (`pnpm@12.17.0` in `packag
 
 Every selectable model must support tool calling. Keep the [shared tools](lib/ai/tools/basic.ts) and session-bound document tools available across model changes. [The tool tests](tests/e2e/tools.test.ts) exercise each selection with a mock Gateway response.
 
+On Vercel, [model routing](lib/ai/providers.ts) uses the deployment’s OIDC identity for chat and titles. Keep the [failure tests](tests/e2e/chat-failure.test.ts) passing when changing streaming. HTTP 200 alone does not establish that the model replied.
+
 ## UI orientation
 
 Start in [ChatShell](components/chat/shell.tsx) for chat layout and [studio.css](app/studio.css) for the Mojo’s Vibe House interface (brand name, copy voice: Backstage/On Air sessions, Session Vault history, “New vibe”). The route pages render through the persistent chat layout. Keep the composer mounted when the greeting gives way to a thread. Check both themes, reduced motion and compact widths.

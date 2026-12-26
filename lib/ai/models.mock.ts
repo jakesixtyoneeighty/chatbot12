@@ -50,6 +50,15 @@ const createMockModel = (): LanguageModel =>
     }),
     doStream: ({ prompt, tools = [] }: LanguageModelV3CallOptions) => {
       const lastMessage = prompt.at(-1);
+      const testInput =
+        lastMessage?.role === "user"
+          ? lastMessage.content.find((part) => part.type === "text")?.text
+          : undefined;
+      if (testInput === "Test Gateway rejection") {
+        throw Object.assign(new Error("Private mock provider details"), {
+          statusCode: 401,
+        });
+      }
       const checkProfile =
         lastMessage?.role === "user" &&
         lastMessage.content.some(
@@ -71,7 +80,8 @@ const createMockModel = (): LanguageModel =>
         : search
           ? tools.map((item) => item.name).join(", ")
           : getResponseForPrompt(lastMessage);
-      const words = response.split(" ");
+      const words =
+        testInput === "Test empty stream" ? [] : response.split(" ");
 
       return {
         stream: new ReadableStream({

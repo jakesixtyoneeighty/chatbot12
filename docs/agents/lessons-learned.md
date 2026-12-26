@@ -1,5 +1,9 @@
 # Lessons Learned
 
+## Empty replies after HTTP 200
+
+A production request saved an assistant turn with zero parts. The AI SDK can call the stream completion handler with an empty message after a provider error, and title data or step markers alone can make the parts array nonempty. [The chat route](../../app/(chat)/api/chat/route.ts) sends titles as transient events, maps model errors before the SDK masks them, and filters empty assistant turns. [The regression tests](../../tests/e2e/chat-failure.test.ts) check recovery after both an upstream rejection and a clean empty stream.
+
 ## Compact profile dialog
 
 At 320px wide the profile form’s minimum width clipped the Save button. [The dialog styles](../../app/studio.css) let the grid column shrink and reduce button padding at compact widths. Keep the questions scrollable independently of the footer. [The mobile profile test](../../tests/e2e/profile.test.ts) checks that the entire button stays visible after editing the bio.

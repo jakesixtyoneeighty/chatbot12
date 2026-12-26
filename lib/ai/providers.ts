@@ -1,6 +1,11 @@
-import { customProvider, gateway } from "ai";
+import { createGateway, customProvider, gateway } from "ai";
 import { isTestEnvironment } from "../constants";
 import { chatModels, titleModel } from "./models";
+
+// In the installed Gateway SDK an explicit empty key skips environment key
+// lookup and lets the SDK resolve a fresh Vercel OIDC token per request.
+const modelGateway =
+  process.env.VERCEL === "1" ? createGateway({ apiKey: "" }) : gateway;
 
 export const myProvider = isTestEnvironment
   ? (() => {
@@ -25,12 +30,12 @@ export function getLanguageModel(modelId: string) {
     return myProvider.languageModel(modelId);
   }
 
-  return gateway.languageModel(modelId);
+  return modelGateway.languageModel(modelId);
 }
 
 export function getTitleModel() {
   if (isTestEnvironment && myProvider) {
     return myProvider.languageModel("title-model");
   }
-  return gateway.languageModel(titleModel.id);
+  return modelGateway.languageModel(titleModel.id);
 }

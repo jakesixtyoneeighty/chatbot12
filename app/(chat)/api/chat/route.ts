@@ -13,6 +13,7 @@ import { after } from "next/server";
 import { createResumableStreamContext } from "resumable-stream";
 import { auth, type UserType } from "@/app/(auth)/auth";
 import { entitlementsByUserType } from "@/lib/ai/entitlements";
+import { logGenerationError, streamErrorMessage } from "@/lib/ai/gateway-error";
 import { generateTitleFromUserMessage } from "@/lib/ai/generate-title";
 import {
   allowedModelIds,
@@ -20,9 +21,11 @@ import {
   DEFAULT_CHAT_MODEL,
   getModelAvailability,
   getModelCapabilities,
+  titleModel,
 } from "@/lib/ai/models";
 import { type RequestHints, systemPrompt } from "@/lib/ai/prompts";
 import { getLanguageModel } from "@/lib/ai/providers";
+import { keepChatMessage } from "@/lib/ai/reply";
 import { basicTools } from "@/lib/ai/tools/basic";
 import { createDocument } from "@/lib/ai/tools/create-document";
 import { editDocument } from "@/lib/ai/tools/edit-document";
@@ -114,7 +117,7 @@ export async function POST(request: Request) {
 
     const chat = await getChatById({ id });
     let messagesFromDb: DBMessage[] = [];
-    let titlePromise: Promise<string> | null = null;
+    let titlePromise: Promise<string | null> | null = null;
 
     if (chat) {
       if (chat.userId !== session.user.id) {
@@ -128,7 +131,12 @@ export async function POST(request: Request) {
         userId: session.user.id,
         visibility: selectedVisibilityType,
       });
-      titlePromise = generateTitleFromUserMessage({ message });
+      titlePromise = generateTitleFromUserMessage({ message }).catch(
+        (error) => {
+          logGenerationError("title", error, titleModel.id);
+          return null;
+        }
+      );
     }
 
     let uiMessages: ChatMessage[];
@@ -197,7 +205,7 @@ export async function POST(request: Request) {
     const [{ reasoning: isReasoningModel }, modelMessages, profile] =
       await Promise.all([
         getModelCapabilities(chatModel),
-        convertToModelMessages(uiMessages),
+        convertToModelMessages(uiMessages.filter(keepChatMessage)),
         getUserProfile(session.user.id).catch(() => {
           console.warn(
             "Profile unavailable. Continuing chat without personalization."
@@ -291,8 +299,9 @@ export async function POST(request: Request) {
           onEnd() {
             stopWaitingStatus();
           },
-          onError() {
+          onError({ error }) {
             stopWaitingStatus();
+            logGenerationError("chat", error, chatModel);
           },
           providerOptions: {
             ...(modelConfig?.gatewayOrder && {
@@ -331,23 +340,27 @@ export async function POST(request: Request) {
 
         dataStream.merge(
           toUIMessageStream({
+            onError: streamErrorMessage,
             sendReasoning: isReasoningModel,
             stream: result.stream,
           })
         );
 
-        if (titlePromise) {
-          try {
-            const title = await titlePromise;
-            dataStream.write({ data: title, type: "data-chat-title" });
-            updateChatTitleById({ chatId: id, title });
-          } catch {
-            /* non-fatal */
-          }
+        const title = await titlePromise;
+        if (title) {
+          dataStream.write({
+            data: title,
+            transient: true,
+            type: "data-chat-title",
+          });
+          await updateChatTitleById({ chatId: id, title }).catch(() => {
+            console.warn("Could not save the generated chat title.");
+          });
         }
       },
       generateId: generateUUID,
-      onEnd: async ({ messages: finishedMessages }) => {
+      onEnd: async ({ messages: completed }) => {
+        const finishedMessages = completed.filter(keepChatMessage);
         if (isToolApprovalFlow) {
           await Promise.all(
             finishedMessages.map(async (finishedMsg) => {
@@ -389,17 +402,7 @@ export async function POST(request: Request) {
           });
         }
       },
-      onError: (error) => {
-        if (
-          error instanceof Error &&
-          error.message?.includes(
-            "AI Gateway requires a valid credit card on file to service requests"
-          )
-        ) {
-          return "AI Gateway requires a valid credit card on file to service requests. Please visit https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%3Fmodal%3Dadd-credit-card to add a card and unlock your free credits.";
-        }
-        return "Hit a snag — something errored out in the booth.";
-      },
+      onError: streamErrorMessage,
       originalMessages: isToolApprovalFlow ? uiMessages : undefined,
     });
 

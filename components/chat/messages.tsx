@@ -2,6 +2,7 @@ import type { UseChatHelpers } from "@ai-sdk/react";
 import { ArrowDownIcon } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
 import { useMessages } from "@/hooks/use-messages";
+import { keepChatMessage } from "@/lib/ai/reply";
 import type { Vote } from "@/lib/db/schema";
 import type { ChatMessage } from "@/lib/types";
 import { useDataStream } from "./data-stream-provider";
@@ -47,6 +48,11 @@ function PureMessages({
 
   useDataStream();
 
+  const pending = status === "streaming" || status === "submitted";
+  const visibleMessages = pending ? messages : messages.filter(keepChatMessage);
+  const missingReply =
+    !pending && !isReadonly && visibleMessages.at(-1)?.role === "user";
+
   const prevChatIdRef = useRef(chatId);
   useEffect(() => {
     if (prevChatIdRef.current !== chatId) {
@@ -67,14 +73,14 @@ function PureMessages({
         style={isArtifactVisible ? { scrollbarWidth: "none" } : undefined}
       >
         <div className="mx-auto flex min-h-full min-w-0 max-w-[820px] flex-col gap-5 px-4 py-6 md:gap-7 md:px-4">
-          {messages.map((message, index) => (
+          {visibleMessages.map((message, index) => (
             <PreviewMessage
               addToolApprovalResponse={addToolApprovalResponse}
               chatId={chatId}
               chatStatus={status}
-              isLatest={index === messages.length - 1}
+              isLatest={index === visibleMessages.length - 1}
               isLoading={
-                status === "streaming" && messages.length - 1 === index
+                status === "streaming" && visibleMessages.length - 1 === index
               }
               isReadonly={isReadonly}
               key={message.id}
@@ -82,7 +88,7 @@ function PureMessages({
               onEdit={onEditMessage}
               regenerate={regenerate}
               requiresScrollPadding={
-                hasSentMessage && index === messages.length - 1
+                hasSentMessage && index === visibleMessages.length - 1
               }
               setMessages={setMessages}
               vote={
@@ -95,6 +101,17 @@ function PureMessages({
 
           {status === "submitted" && messages.at(-1)?.role !== "assistant" && (
             <ThinkingMessage />
+          )}
+
+          {(missingReply || status === "error") && (
+            <p
+              className="rounded-xl bg-muted px-4 py-3 text-foreground text-sm"
+              role="alert"
+            >
+              {missingReply
+                ? "No reply came through. Please try sending your message again."
+                : "The reply was interrupted. Please try again."}
+            </p>
           )}
 
           <div

@@ -12,6 +12,7 @@ import { checkBotId } from "botid/server";
 import { after } from "next/server";
 import { createResumableStreamContext } from "resumable-stream";
 import { auth, type UserType } from "@/app/(auth)/auth";
+import { prepareAttachments } from "@/lib/ai/attachments";
 import { entitlementsByUserType } from "@/lib/ai/entitlements";
 import { logGenerationError, streamErrorMessage } from "@/lib/ai/gateway-error";
 import { generateTitleFromUserMessage } from "@/lib/ai/generate-title";
@@ -124,19 +125,6 @@ export async function POST(request: Request) {
         return new ChatbotError("forbidden:chat").toResponse();
       }
       messagesFromDb = await getMessagesByChatId({ id });
-    } else if (message?.role === "user") {
-      await saveChat({
-        id,
-        title: "Fresh vibe",
-        userId: session.user.id,
-        visibility: selectedVisibilityType,
-      });
-      titlePromise = generateTitleFromUserMessage({ message }).catch(
-        (error) => {
-          logGenerationError("title", error, titleModel.id);
-          return null;
-        }
-      );
     }
 
     let uiMessages: ChatMessage[];
@@ -177,6 +165,34 @@ export async function POST(request: Request) {
       ];
     }
 
+    const capabilities = await getModelCapabilities(chatModel);
+    const modelInput = await prepareAttachments(
+      uiMessages.filter(keepChatMessage),
+      {
+        capabilities,
+        chatId: id,
+        newMessageId: message?.id,
+        userId: session.user.id,
+      }
+    );
+
+    if (!chat && message?.role === "user") {
+      await saveChat({
+        id,
+        title: "Fresh vibe",
+        userId: session.user.id,
+        visibility: selectedVisibilityType,
+      });
+      if (message.parts.some((p) => p.type === "text")) {
+        titlePromise = generateTitleFromUserMessage({ message }).catch(
+          (error) => {
+            logGenerationError("title", error, titleModel.id);
+            return null;
+          }
+        );
+      }
+    }
+
     const { longitude, latitude, city, country } = geolocation(request);
 
     const requestHints: RequestHints = {
@@ -202,17 +218,15 @@ export async function POST(request: Request) {
     }
 
     const modelConfig = chatModels.find((m) => m.id === chatModel);
-    const [{ reasoning: isReasoningModel }, modelMessages, profile] =
-      await Promise.all([
-        getModelCapabilities(chatModel),
-        convertToModelMessages(uiMessages.filter(keepChatMessage)),
-        getUserProfile(session.user.id).catch(() => {
-          console.warn(
-            "Profile unavailable. Continuing chat without personalization."
-          );
-          return {};
-        }),
-      ]);
+    const [modelMessages, profile] = await Promise.all([
+      convertToModelMessages(modelInput),
+      getUserProfile(session.user.id).catch(() => {
+        console.warn(
+          "Profile unavailable. Continuing chat without personalization."
+        );
+        return {};
+      }),
+    ]);
 
     const stream = createUIMessageStream({
       execute: async ({ writer: dataStream }) => {
@@ -315,7 +329,9 @@ export async function POST(request: Request) {
           telemetry: {
             functionId: "stream-text",
             isEnabled: isProductionEnvironment,
-            recordInputs: Object.keys(profile).length === 0,
+            recordInputs:
+              Object.keys(profile).length === 0 &&
+              !uiMessages.some((m) => m.parts.some((p) => p.type === "file")),
           },
           tools: {
             ...basicTools,
@@ -341,7 +357,7 @@ export async function POST(request: Request) {
         dataStream.merge(
           toUIMessageStream({
             onError: streamErrorMessage,
-            sendReasoning: isReasoningModel,
+            sendReasoning: capabilities.reasoning,
             stream: result.stream,
           })
         );

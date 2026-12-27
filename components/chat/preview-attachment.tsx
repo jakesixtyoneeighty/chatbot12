@@ -1,7 +1,58 @@
+import { FileText, Film, X } from "lucide-react";
 import Image from "next/image";
+import { formatForType } from "@/lib/attachments";
 import type { Attachment } from "@/lib/types";
 import { Spinner } from "../ui/spinner";
-import { CrossSmallIcon } from "./icons";
+
+function isAttachmentUrl(url: string) {
+  return (
+    url.startsWith(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/files/`) ||
+    /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(url)
+  );
+}
+
+function Thumbnail({ name, url, contentType }: Attachment) {
+  if (url && contentType.startsWith("image/")) {
+    return (
+      <Image
+        alt={name}
+        className="size-full object-cover"
+        height={80}
+        src={url}
+        unoptimized
+        width={112}
+      />
+    );
+  }
+
+  if (url && contentType.startsWith("video/")) {
+    return (
+      <>
+        <video
+          aria-label={name}
+          className="size-full object-cover"
+          muted
+          playsInline
+          preload="metadata"
+          src={url}
+        />
+        <Film
+          aria-hidden="true"
+          className="absolute top-1.5 left-1.5 size-6 rounded-md bg-black/60 p-1 text-white"
+        />
+      </>
+    );
+  }
+
+  return (
+    <span className="flex h-full flex-col justify-center gap-1 px-3 text-foreground">
+      <FileText aria-hidden="true" className="size-5 text-primary" />
+      <span className="font-medium text-[10px] tracking-wider">
+        {formatForType(contentType)?.extension.toUpperCase() ?? "File"}
+      </span>
+    </span>
+  );
+}
 
 export const PreviewAttachment = ({
   attachment,
@@ -12,43 +63,58 @@ export const PreviewAttachment = ({
   isUploading?: boolean;
   onRemove?: () => void;
 }) => {
-  const { name, url, contentType } = attachment;
+  const { name, url } = attachment;
+  const canOpen = isAttachmentUrl(url);
+  const preview = (
+    <>
+      <span className="relative block h-14">
+        {isUploading ? (
+          <span
+            className="flex size-full items-center justify-center"
+            data-testid="input-attachment-loader"
+          >
+            <Spinner className="size-5" />
+          </span>
+        ) : (
+          <Thumbnail
+            {...attachment}
+            url={canOpen || url.startsWith("blob:") ? url : ""}
+          />
+        )}
+      </span>
+      <span className="block truncate bg-background/60 px-2 py-1 font-medium text-[11px] text-foreground leading-4">
+        {name}
+      </span>
+    </>
+  );
 
   return (
     <div
-      className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-border/40 bg-muted"
+      className="relative w-28 max-w-full shrink-0 overflow-hidden rounded-xl border border-border bg-muted"
       data-testid="input-attachment-preview"
+      title={name}
     >
-      {contentType?.startsWith("image") ? (
-        <Image
-          alt={name ?? "attachment"}
-          className="size-full object-cover"
-          height={96}
-          src={url}
-          width={96}
-        />
-      ) : (
-        <div className="flex size-full items-center justify-center text-muted-foreground text-xs">
-          File
-        </div>
-      )}
-
-      {isUploading ? (
-        <div
-          className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 backdrop-blur-sm"
-          data-testid="input-attachment-loader"
+      {canOpen && !onRemove && !isUploading ? (
+        <a
+          aria-label={`Open ${name} in a new tab`}
+          className="block rounded-[inherit] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          href={url}
+          rel="noopener noreferrer"
+          target="_blank"
         >
-          <Spinner className="size-5" />
-        </div>
-      ) : null}
-
+          {preview}
+        </a>
+      ) : (
+        preview
+      )}
       {onRemove && !isUploading && (
         <button
-          className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-opacity hover:bg-black/80 group-hover:opacity-100"
+          aria-label={`Remove ${name}`}
+          className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm hover:bg-black/85 focus-visible:ring-2 focus-visible:ring-ring"
           onClick={onRemove}
           type="button"
         >
-          <CrossSmallIcon size={10} />
+          <X aria-hidden="true" className="size-4" />
         </button>
       )}
     </div>

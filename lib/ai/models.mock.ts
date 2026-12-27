@@ -1,4 +1,4 @@
-import type { LanguageModelV3CallOptions } from "@ai-sdk/provider";
+import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { LanguageModel } from "ai";
 
 const mockResponses: Record<string, string> = {
@@ -29,7 +29,7 @@ function getResponseForPrompt(prompt: unknown): string {
   return mockResponses.default;
 }
 
-function profileStatus(prompt: LanguageModelV3CallOptions["prompt"]) {
+function profileStatus(prompt: LanguageModelV4CallOptions["prompt"]) {
   const system = prompt.find((message) => message.role === "system");
   if (!system?.content.includes("<user_profile>")) {
     return "No profile supplied.";
@@ -48,7 +48,7 @@ const createMockModel = (): LanguageModel =>
       usage: mockUsage,
       warnings: [],
     }),
-    doStream: ({ prompt, tools = [] }: LanguageModelV3CallOptions) => {
+    doStream: ({ prompt, tools = [] }: LanguageModelV4CallOptions) => {
       const lastMessage = prompt.at(-1);
       const testInput =
         lastMessage?.role === "user"
@@ -75,11 +75,26 @@ const createMockModel = (): LanguageModel =>
         (item) =>
           item.type === "provider" && item.id === "gateway.perplexity_search"
       );
-      const response = checkProfile
-        ? profileStatus(prompt)
-        : search
-          ? tools.map((item) => item.name).join(", ")
-          : getResponseForPrompt(lastMessage);
+      const attached =
+        lastMessage?.role === "user"
+          ? lastMessage.content.filter((part) => part.type === "file")
+          : [];
+      const response = attached.length
+        ? attached
+            .map((part) => {
+              const signed =
+                part.data.type === "url" &&
+                part.data.url.searchParams.has("vercel-blob-signature");
+              return signed
+                ? `Received ${part.mediaType} ${part.filename}`
+                : "Missing signed file";
+            })
+            .join(", ")
+        : checkProfile
+          ? profileStatus(prompt)
+          : search
+            ? tools.map((item) => item.name).join(", ")
+            : getResponseForPrompt(lastMessage);
       const words =
         testInput === "Test empty stream" ? [] : response.split(" ");
 
@@ -142,8 +157,8 @@ const createMockModel = (): LanguageModel =>
     },
     modelId: "mock-model",
     provider: "mock",
-    specificationVersion: "v3",
-    supportedUrls: {},
+    specificationVersion: "v4",
+    supportedUrls: { "*/*": [/^https:\/\//] },
   }) as unknown as LanguageModel;
 
 const createMockTitleModel = (): LanguageModel =>

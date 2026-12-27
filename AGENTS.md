@@ -17,13 +17,17 @@ Run all commands from the repository root with `pnpm` (`pnpm@12.17.0` in `packag
 - `pnpm dev` — Start local Next.js dev server (`next dev --turbo`).
 - `pnpm build` — Run Drizzle migrations (`tsx lib/db/migrate`) and build Next.js (`next build`).
 - `pnpm db:migrate` — Apply database migrations (`npx tsx lib/db/migrate.ts`).
-- `pnpm test` — Run Playwright E2E tests (`export PLAYWRIGHT=True && pnpm exec playwright test`, creates test accounts, so use a disposable migrated test database, the same `AUTH_SECRET` in Playwright and the app, and Playwright Chromium. The config starts or reuses a dev server on `PORT`).
+- `pnpm test` — Run Playwright E2E tests (`export PLAYWRIGHT=True && pnpm exec playwright test`, creates test accounts, so use a disposable migrated test database, the same `AUTH_SECRET` in Playwright and the app, and Playwright Chromium. The config starts a fresh dev server on `PORT` and a local Blob fixture on the next port. Both ports must be free).
 
 ## Chat tools
 
 Every selectable model must support tool calling. Keep the [shared tools](lib/ai/tools/basic.ts) and session-bound document tools available across model changes. [The tool tests](tests/e2e/tools.test.ts) exercise each selection with a mock Gateway response.
 
 On Vercel, [model routing](lib/ai/providers.ts) uses the deployment’s OIDC identity for chat and titles. Keep the [failure tests](tests/e2e/chat-failure.test.ts) passing when changing streaming. HTTP 200 alone does not establish that the model replied.
+
+## Attachments
+
+Use a private Blob store with [the configured environment variables](.env.example). Keep [formats and limits](lib/attachments.ts) consistent from the picker to model input. Store stable app paths only. [Attachment tests](tests/e2e/attachments.test.ts) use local Blob and model fixtures.
 
 ## UI orientation
 

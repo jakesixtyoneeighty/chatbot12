@@ -11,6 +11,8 @@ export const titleModel = {
 export type ModelCapabilities = {
   tools: boolean;
   vision: boolean;
+  file: boolean;
+  video: boolean;
   reasoning: boolean;
 };
 
@@ -78,12 +80,25 @@ export const chatModels: ChatModel[] = [
   },
 ];
 
-// Tool calling is required for the curated list. Gateway metadata only
-// supplements it with reasoning and attachment support.
+// Snapshot of Gateway input modalities for the curated models. Keep the
+// picker usable while discovery loads and during metadata outages.
+export function defaultCapabilities(modelId: string): ModelCapabilities {
+  const known = allowedModelIds.has(modelId);
+  return {
+    file: known,
+    reasoning: false,
+    tools: true,
+    video:
+      modelId === "google/gemini-4-carbon" ||
+      modelId === "google/gemini-4-neon",
+    vision: known,
+  };
+}
+
 export async function getModelCapabilities(
   modelId: string
 ): Promise<ModelCapabilities> {
-  const fallback = { reasoning: false, tools: true, vision: false };
+  const fallback = defaultCapabilities(modelId);
   try {
     const res = await fetch(
       `https://ai-gateway.vercel.sh/v1/models/${modelId}/endpoints`,
@@ -94,13 +109,19 @@ export async function getModelCapabilities(
     }
 
     const { data } = await res.json();
+    const inputs = data?.architecture?.input_modalities;
+    if (!Array.isArray(inputs) || !inputs.length) {
+      return fallback;
+    }
     return {
+      file: inputs.includes("file"),
       reasoning:
         data?.endpoints?.some((endpoint: { supported_parameters?: string[] }) =>
           endpoint.supported_parameters?.includes("reasoning")
         ) ?? false,
       tools: true,
-      vision: data?.architecture?.input_modalities?.includes("image") ?? false,
+      video: inputs.includes("video"),
+      vision: inputs.includes("image"),
     };
   } catch {
     return fallback;
@@ -147,8 +168,10 @@ export async function getAllGatewayModels(): Promise<
       .filter((m: GatewayModel) => m.type === "language")
       .map((m: GatewayModel) => ({
         capabilities: {
+          file: m.tags?.includes("file-input") ?? false,
           reasoning: m.tags?.includes("reasoning") ?? false,
           tools: m.tags?.includes("tool-use") ?? false,
+          video: m.tags?.includes("video-input") ?? false,
           vision: m.tags?.includes("vision") ?? false,
         },
         description: "",

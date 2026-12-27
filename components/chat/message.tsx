@@ -17,6 +17,7 @@ import { useDataStream } from "./data-stream-provider";
 import { DocumentToolResult } from "./document";
 import { DocumentPreview } from "./document-preview";
 import { MessageActions } from "./message-actions";
+import { getMessageAttachments } from "./message-editor";
 import { MessageReasoning } from "./message-reasoning";
 import { Mojo, type MojoMood } from "./mojo";
 import { PreviewAttachment } from "./preview-attachment";
@@ -109,9 +110,7 @@ const PurePreviewMessage = ({
   requiresScrollPadding: boolean;
   onEdit?: (message: ChatMessage) => void;
 }) => {
-  const attachmentsFromMessage = message.parts.filter(
-    (part) => part.type === "file"
-  );
+  const attachmentsFromMessage = getMessageAttachments(message);
 
   useDataStream();
 
@@ -121,6 +120,7 @@ const PurePreviewMessage = ({
   const hasAnyContent = message.parts?.some(
     (part) =>
       (part.type === "text" && part.text?.trim().length > 0) ||
+      part.type === "file" ||
       (part.type === "reasoning" &&
         "text" in part &&
         part.text?.trim().length > 0) ||
@@ -137,18 +137,11 @@ const PurePreviewMessage = ({
 
   const attachments = attachmentsFromMessage.length > 0 && (
     <div
-      className="flex flex-row justify-end gap-2"
-      data-testid={"message-attachments"}
+      className="flex max-w-full flex-wrap justify-end gap-2"
+      data-testid="message-attachments"
     >
       {attachmentsFromMessage.map((attachment) => (
-        <PreviewAttachment
-          attachment={{
-            contentType: attachment.mediaType,
-            name: attachment.filename ?? "file",
-            url: attachment.url,
-          }}
-          key={attachment.url}
-        />
+        <PreviewAttachment attachment={attachment} key={attachment.url} />
       ))}
     </div>
   );

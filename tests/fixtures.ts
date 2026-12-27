@@ -1,4 +1,5 @@
 import {
+  type Browser,
   type BrowserContext,
   expect as baseExpect,
   test as baseTest,
@@ -6,42 +7,41 @@ import {
 import { generateRandomTestUser } from "./helpers";
 import { ChatPage } from "./pages/chat";
 
-type Fixtures = {
-  chatPage: ChatPage;
-};
+type AccountState = Awaited<ReturnType<BrowserContext["storageState"]>>;
 
-type WorkerFixtures = {
-  accountState: Awaited<ReturnType<BrowserContext["storageState"]>>;
-};
+async function register(browser: Browser, baseURL?: string) {
+  const page = await browser.newPage({
+    baseURL,
+    storageState: { cookies: [], origins: [] },
+  });
+  const { email, password } = generateRandomTestUser();
+  try {
+    await page.goto("/register");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill(password);
+    await page.getByRole("button", { name: "Claim pass" }).click();
+    await baseExpect(page).toHaveURL("/");
+    return await page.context().storageState();
+  } finally {
+    await page.close();
+  }
+}
 
-export const test = baseTest.extend<Fixtures, WorkerFixtures>({
-  accountState: [
-    async ({ browser }, use, workerInfo) => {
-      const page = await browser.newPage({
-        baseURL: workerInfo.project.use.baseURL,
-      });
-      const { email, password } = generateRandomTestUser();
-      let state: WorkerFixtures["accountState"];
-      try {
-        await page.goto("/register");
-        await page.getByLabel("Email").fill(email);
-        await page.getByLabel("Password").fill(password);
-        await page.getByRole("button", { name: "Claim pass" }).click();
-        await baseExpect(page).toHaveURL("/");
-        state = await page.context().storageState();
-      } finally {
-        await page.close();
-      }
-      await use(state);
-    },
-    { scope: "worker" },
-  ],
+// Keep each spec's message quota independent even when workers run many files.
+const accounts = new Map<string, AccountState>();
+
+export const test = baseTest.extend<{ chatPage: ChatPage }>({
   chatPage: async ({ page }, use) => {
     const chatPage = new ChatPage(page);
     await use(chatPage);
   },
-  storageState: async ({ accountState }, use) => {
-    await use(accountState);
+  storageState: async ({ browser, baseURL }, use, testInfo) => {
+    let state = accounts.get(testInfo.file);
+    if (!state) {
+      state = await register(browser, baseURL);
+      accounts.set(testInfo.file, state);
+    }
+    await use(state);
   },
 });
 

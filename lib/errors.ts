@@ -7,6 +7,7 @@ export type ErrorType =
   | "offline";
 
 export type Surface =
+  | "attachment"
   | "chat"
   | "auth"
   | "api"
@@ -25,6 +26,7 @@ export type ErrorVisibility = "response" | "log" | "none";
 export const visibilityBySurface: Record<Surface, ErrorVisibility> = {
   activate_gateway: "response",
   api: "response",
+  attachment: "response",
   auth: "response",
   chat: "response",
   database: "log",
@@ -89,6 +91,8 @@ export function getMessageByErrorCode(errorCode: ErrorCode): string {
   }
 
   switch (errorCode) {
+    case "bad_request:attachment":
+      return "Couldn’t read this attachment. Check the file and selected model, then attach it again.";
     case "bad_request:api":
       return "That request came in crooked. Check your input and run it back.";
 

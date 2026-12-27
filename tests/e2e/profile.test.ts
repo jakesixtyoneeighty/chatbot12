@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { systemPrompt } from "../../lib/ai/prompts";
+import { profileLimits } from "../../lib/profile";
 import { expect, test } from "../fixtures";
 import { generateRandomTestUser } from "../helpers";
 
@@ -105,7 +106,7 @@ test("profile writes validate input and stay scoped to the session", async ({
     expect(save.status()).toBe(204);
     const invalid = [
       { userId: user.id },
-      { bio: "x".repeat(501) },
+      { bio: "x".repeat(profileLimits.bio + 1) },
       { name: 123 },
     ];
     const responses = await Promise.all(

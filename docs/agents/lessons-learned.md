@@ -1,5 +1,9 @@
 # Lessons Learned
 
+## Private Blob uploads
+
+Image uploads failed when the old public upload handler required a read-write token but the connected private store supplied a store ID and OIDC. Use [presigned client uploads](../../app/(chat)/api/files/upload/route.ts) and [fresh read URLs](../../lib/ai/attachments.ts). Passing a private object URL directly to a model would require credentials it does not have. The [attachment regression tests](../../tests/e2e/attachments.test.ts) check that a signed URL reaches the mock model and that an image can be sent without appending an empty text part.
+
 ## Empty replies after HTTP 200
 
 A production request saved an assistant turn with zero parts. The AI SDK can call the stream completion handler with an empty message after a provider error, and title data or step markers alone can make the parts array nonempty. [The chat route](../../app/(chat)/api/chat/route.ts) sends titles as transient events, maps model errors before the SDK masks them, and filters empty assistant turns. [The regression tests](../../tests/e2e/chat-failure.test.ts) check recovery after both an upstream rejection and a clean empty stream.

@@ -23,7 +23,7 @@ import { Artifact } from "./artifact";
 import { ChatHeader } from "./chat-header";
 import { DataStreamHandler } from "./data-stream-handler";
 import { Greeting } from "./greeting";
-import { submitEditedMessage } from "./message-editor";
+import { getMessageAttachments, submitEditedMessage } from "./message-editor";
 import { Messages } from "./messages";
 import type { MojoMood } from "./mojo";
 import { MultimodalInput } from "./multimodal-input";
@@ -162,6 +162,7 @@ export function ChatShell() {
         .map((p) => p.text)
         .join("");
       setInput(text ?? "");
+      setAttachments(getMessageAttachments(msg));
       setEditingMessage(msg);
     },
     [setInput]
@@ -169,6 +170,7 @@ export function ChatShell() {
 
   const handleCancelEdit = useCallback(() => {
     setEditingMessage(null);
+    setAttachments([]);
     setInput("");
   }, [setInput]);
 
@@ -180,13 +182,14 @@ export function ChatShell() {
     const msg = editingMessage;
     setEditingMessage(null);
     await submitEditedMessage({
+      attachments,
       message: msg,
       regenerate,
       setMessages,
       text: input,
     });
     setInput("");
-  }, [editingMessage, input, regenerate, setInput, setMessages]);
+  }, [attachments, editingMessage, input, regenerate, setInput, setMessages]);
 
   const handleActivateGateway = useCallback(() => {
     window.open(

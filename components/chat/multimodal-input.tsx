@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Cpu,
   EyeIcon,
+  FilmIcon,
   LockIcon,
   Paperclip,
   WrenchIcon,
@@ -57,6 +58,7 @@ import {
 import { Button } from "../ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { StopIcon } from "./icons";
+import { getMessageParts } from "./message-editor";
 import { PreviewAttachment } from "./preview-attachment";
 import {
   type SlashCommand,
@@ -64,6 +66,7 @@ import {
   slashCommands,
 } from "./slash-commands";
 import { SuggestedActions } from "./suggested-actions";
+import { useAttachmentUploads } from "./use-attachments";
 import { emitWavePulse, triggerVibeBurstFromElement } from "./vibe-fx";
 
 function setCookie(name: string, value: string) {
@@ -144,7 +147,25 @@ function PureMultimodalInput({
   }, [input, setLocalStorageInput]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [uploadQueue, setUploadQueue] = useState<string[]>([]);
+  const {
+    accept,
+    addFiles,
+    canAttach,
+    incompatible,
+    queue: uploadQueue,
+    title: attachmentTitle,
+  } = useAttachmentUploads({
+    attachments,
+    chatId,
+    editingId: editingMessage?.id,
+    modelId: selectedModelId,
+    ready: status === "ready" || status === "error",
+    setAttachments,
+  });
+  const sendDisabled =
+    !!incompatible ||
+    uploadQueue.length > 0 ||
+    (!input.trim() && attachments.length === 0);
   const [slashOpen, setSlashOpen] = useState(false);
   const [slashQuery, setSlashQuery] = useState("");
   const [slashIndex, setSlashIndex] = useState(0);
@@ -246,18 +267,7 @@ function PureMultimodalInput({
     );
 
     sendMessage({
-      parts: [
-        ...attachments.map((attachment) => ({
-          mediaType: attachment.contentType,
-          name: attachment.name,
-          type: "file" as const,
-          url: attachment.url,
-        })),
-        {
-          text: input,
-          type: "text",
-        },
-      ],
+      parts: getMessageParts(attachments, input),
       role: "user",
     });
 
@@ -279,117 +289,40 @@ function PureMultimodalInput({
     chatId,
   ]);
 
-  const uploadFile = useCallback(async (file: File) => {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/files/upload`,
-        {
-          body: formData,
-          method: "POST",
-        }
-      );
-
-      if (response.ok) {
-        const data = await response.json();
-        const { url, pathname, contentType } = data;
-
-        return {
-          contentType,
-          name: pathname,
-          url,
-        };
-      }
-      const { error } = await response.json();
-      toast.error(error);
-    } catch {
-      toast.error("Upload tripped up — give it another shot.");
-    }
+  const openFilePicker = useCallback(() => {
+    fileInputRef.current?.click();
   }, []);
 
-  const handleFileChange = useCallback(
-    async (event: ChangeEvent<HTMLInputElement>) => {
-      const files = Array.from(event.target.files || []);
+  const handleFileSelection = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      if (event.target.files) {
+        addFiles(event.target.files);
+      }
+      event.target.value = "";
+    },
+    [addFiles]
+  );
 
-      setUploadQueue(files.map((file) => file.name));
-
-      try {
-        const uploadPromises = files.map((file) => uploadFile(file));
-        const uploadedAttachments = await Promise.all(uploadPromises);
-        const successfullyUploadedAttachments = uploadedAttachments.filter(
-          (attachment) => attachment !== undefined
-        );
-
-        setAttachments((currentAttachments) => [
-          ...currentAttachments,
-          ...successfullyUploadedAttachments,
-        ]);
-      } catch {
-        toast.error("Couldn’t upload those files.");
-      } finally {
-        setUploadQueue([]);
+  const handleDrop = useCallback(
+    (event: React.DragEvent<HTMLFormElement>) => {
+      if (event.dataTransfer.files.length) {
+        event.preventDefault();
+        event.stopPropagation();
+        addFiles(event.dataTransfer.files);
       }
     },
-    [setAttachments, uploadFile]
+    [addFiles]
   );
 
   const handlePaste = useCallback(
-    async (event: ClipboardEvent) => {
-      const items = event.clipboardData?.items;
-      if (!items) {
-        return;
-      }
-
-      const imageItems = Array.from(items).filter((item) =>
-        item.type.startsWith("image/")
-      );
-
-      if (imageItems.length === 0) {
-        return;
-      }
-
-      event.preventDefault();
-
-      setUploadQueue((prev) => [...prev, "Pasted image"]);
-
-      try {
-        const uploadPromises = imageItems
-          .map((item) => item.getAsFile())
-          .filter((file): file is File => file !== null)
-          .map((file) => uploadFile(file));
-
-        const uploadedAttachments = await Promise.all(uploadPromises);
-        const successfullyUploadedAttachments = uploadedAttachments.filter(
-          (attachment) =>
-            attachment !== undefined &&
-            attachment.url !== undefined &&
-            attachment.contentType !== undefined
-        );
-
-        setAttachments((curr) => [
-          ...curr,
-          ...(successfullyUploadedAttachments as Attachment[]),
-        ]);
-      } catch {
-        toast.error("Couldn’t upload the pasted image.");
-      } finally {
-        setUploadQueue([]);
+    (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+      if (event.clipboardData.files.length) {
+        event.preventDefault();
+        addFiles(event.clipboardData.files);
       }
     },
-    [setAttachments, uploadFile]
+    [addFiles]
   );
-
-  useEffect(() => {
-    const textarea = textareaRef.current;
-    if (!textarea) {
-      return;
-    }
-
-    textarea.addEventListener("paste", handlePaste);
-    return () => textarea.removeEventListener("paste", handlePaste);
-  }, [handlePaste]);
 
   const handleCancelEditMouseDown = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -412,7 +345,7 @@ function PureMultimodalInput({
       }
       return;
     }
-    if (!input.trim() && attachments.length === 0) {
+    if (sendDisabled) {
       return;
     }
     if (status === "ready" || status === "error") {
@@ -422,7 +355,7 @@ function PureMultimodalInput({
         "Hold up — Mojo’s still mid-riff. Let him finish or cut the mic."
       );
     }
-  }, [attachments.length, handleSlashSelect, input, status, submitForm]);
+  }, [sendDisabled, handleSlashSelect, input, status, submitForm]);
 
   const handleTextareaKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -484,9 +417,11 @@ function PureMultimodalInput({
       ) : null}
 
       <input
+        accept={accept}
+        aria-label="Add attachments"
         className="pointer-events-none fixed -top-4 -left-4 size-0.5 opacity-0"
         multiple
-        onChange={handleFileChange}
+        onChange={handleFileSelection}
         ref={fileInputRef}
         tabIndex={-1}
         type="file"
@@ -505,6 +440,7 @@ function PureMultimodalInput({
 
       <PromptInput
         className="composer holo-surface"
+        onDropCapture={handleDrop}
         onSubmit={handlePromptSubmit}
       >
         {(attachments.length > 0 || uploadQueue.length > 0) && (
@@ -521,7 +457,7 @@ function PureMultimodalInput({
               />
             ))}
 
-            {uploadQueue.map((filename) => (
+            {uploadQueue.map(({ name: filename, key }) => (
               <PreviewAttachment
                 attachment={{
                   contentType: "",
@@ -529,10 +465,18 @@ function PureMultimodalInput({
                   url: "",
                 }}
                 isUploading={true}
-                key={filename}
+                key={key}
               />
             ))}
           </div>
+        )}
+        {!!incompatible && (
+          <p
+            className="w-full break-all px-3 pt-2 text-destructive text-xs"
+            role="alert"
+          >
+            Remove {incompatible.name} or choose a model that accepts it.
+          </p>
         )}
         <PromptInputTextarea
           aria-label="Message Mojo’s Vibe House"
@@ -540,6 +484,7 @@ function PureMultimodalInput({
           data-testid="multimodal-input"
           onChange={handleInput}
           onKeyDown={handleTextareaKeyDown}
+          onPaste={handlePaste}
           placeholder={
             editingMessage
               ? "Tweak your message..."
@@ -550,11 +495,18 @@ function PureMultimodalInput({
         />
         <PromptInputFooter className="composer-tools">
           <PromptInputTools>
-            <AttachmentsButton
-              fileInputRef={fileInputRef}
-              selectedModelId={selectedModelId}
-              status={status}
-            />
+            <Button
+              aria-label="Drop in files"
+              className="attach-button"
+              data-testid="attachments-button"
+              disabled={!canAttach}
+              onClick={openFilePicker}
+              title={attachmentTitle}
+              type="button"
+              variant="ghost"
+            >
+              <Paperclip className="size-[18px]" />
+            </Button>
             <ModelSelectorCompact
               onModelChange={onModelChange}
               selectedModelId={selectedModelId}
@@ -568,7 +520,7 @@ function PureMultimodalInput({
               aria-label="Drop it"
               className="send-button"
               data-testid="send-button"
-              disabled={!input.trim() || uploadQueue.length > 0}
+              disabled={sendDisabled}
               status={status}
               variant="secondary"
             >
@@ -643,54 +595,6 @@ function PureAttachmentPreviewItem({
 
 const AttachmentPreviewItem = memo(PureAttachmentPreviewItem);
 
-function PureAttachmentsButton({
-  fileInputRef,
-  status,
-  selectedModelId,
-}: {
-  fileInputRef: React.MutableRefObject<HTMLInputElement | null>;
-  status: UseChatHelpers<ChatMessage>["status"];
-  selectedModelId: string;
-}) {
-  const { data: modelsResponse } = useSWR(
-    `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/models`,
-    (url: string) => fetch(url).then((r) => r.json()),
-    { dedupingInterval: 3_600_000, revalidateOnFocus: false }
-  );
-
-  const caps: Record<string, ModelCapabilities> | undefined =
-    modelsResponse?.capabilities ?? modelsResponse;
-  const hasVision = caps?.[selectedModelId]?.vision ?? false;
-  const handleClick = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      event.preventDefault();
-      fileInputRef.current?.click();
-    },
-    [fileInputRef]
-  );
-
-  return (
-    <Button
-      aria-label="Drop in files"
-      className="attach-button"
-      data-testid="attachments-button"
-      disabled={status !== "ready" || !hasVision}
-      onClick={handleClick}
-      title={
-        hasVision
-          ? "Drop in files or images"
-          : "Pick a vision-ready brain to attach files"
-      }
-      type="button"
-      variant="ghost"
-    >
-      <Paperclip className="size-[18px]" />
-    </Button>
-  );
-}
-
-const AttachmentsButton = memo(PureAttachmentsButton);
-
 function ModelSelectorOption({
   capabilities,
   curated,
@@ -758,6 +662,9 @@ function ModelSelectorOption({
               <WrenchIcon className="size-3.5" />,
               "Can run tools"
             )
+          : null}
+        {capabilities?.[model.id]?.video
+          ? maybeWithTooltip(<FilmIcon className="size-3.5" />, "Accepts video")
           : null}
         {capabilities?.[model.id]?.vision
           ? maybeWithTooltip(<EyeIcon className="size-3.5" />, "Sees images")

@@ -18,6 +18,9 @@ const PORT = process.env.PORT || 3000;
  * of the WebServer respecting the correct set port
  */
 const baseURL = `http://localhost:${PORT}`;
+// Exercise deployment-style Blob authentication against the loopback server.
+const testIdentity = `test.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.fixture`;
+const blobURL = `http://127.0.0.1:${Number(PORT) + 1}`;
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -88,13 +91,30 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
 
-  /* Run your local dev server before starting the tests */
-  webServer: {
-    command: "pnpm dev",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120 * 1000,
-    url: `${baseURL}/ping`,
-  },
+  // An existing dev server might still use the real Blob store and Gateway.
+  webServer: [
+    {
+      command: "node tests/blob-server.mjs",
+      env: { APP_URL: baseURL, BLOB_URL: blobURL, TEST_IDENTITY: testIdentity },
+      reuseExistingServer: false,
+      url: `${blobURL}/ping`,
+    },
+    {
+      command: "pnpm dev",
+      env: {
+        BLOB_READ_WRITE_TOKEN: "",
+        BLOB_STORE_ID: "store_testuploads",
+        BLOB_WEBHOOK_PUBLIC_KEY: "test-only",
+        NEXT_PUBLIC_VERCEL_BLOB_API_URL: blobURL,
+        PLAYWRIGHT: "True",
+        VERCEL_BLOB_API_URL: blobURL,
+        VERCEL_OIDC_TOKEN: testIdentity,
+      },
+      reuseExistingServer: false,
+      timeout: 120 * 1000,
+      url: `${baseURL}/ping`,
+    },
+  ],
   /* Limit workers to prevent browser crashes */
   workers: process.env.CI ? 2 : 2,
 });

@@ -14,6 +14,7 @@ export type Surface =
   | "stream"
   | "database"
   | "history"
+  | "message"
   | "vote"
   | "document"
   | "suggestions"
@@ -32,6 +33,7 @@ export const visibilityBySurface: Record<Surface, ErrorVisibility> = {
   database: "log",
   document: "response",
   history: "response",
+  message: "response",
   stream: "response",
   suggestions: "response",
   vote: "response",
@@ -105,7 +107,9 @@ export function getMessageByErrorCode(errorCode: ErrorCode): string {
       return "Your pass doesn’t cover this room.";
 
     case "rate_limit:chat":
-      return "Whoa, easy on the mic — you hit the hourly cap. Swing back in an hour.";
+      return "The hourly chat limit was reached across conversations. Try again later.";
+    case "not_found:message":
+      return "This message is no longer in the saved chat. Refresh to see the latest conversation.";
     case "not_found:chat":
       return "Couldn’t find that session in the vault. Double-check the link.";
     case "forbidden:chat":

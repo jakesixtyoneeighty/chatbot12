@@ -103,9 +103,7 @@ function PureMultimodalInput({
   setAttachments: Dispatch<SetStateAction<Attachment[]>>;
   messages: UIMessage[];
   setMessages: UseChatHelpers<ChatMessage>["setMessages"];
-  sendMessage:
-    | UseChatHelpers<ChatMessage>["sendMessage"]
-    | (() => Promise<void>);
+  sendMessage: UseChatHelpers<ChatMessage>["sendMessage"];
   className?: string;
   selectedModelId: string;
   onModelChange?: (modelId: string) => void;
@@ -267,6 +265,7 @@ function PureMultimodalInput({
     );
 
     sendMessage({
+      messageId: editingMessage?.id,
       parts: getMessageParts(attachments, input),
       role: "user",
     });
@@ -282,6 +281,7 @@ function PureMultimodalInput({
     input,
     setInput,
     attachments,
+    editingMessage,
     sendMessage,
     setAttachments,
     setLocalStorageInput,
@@ -564,7 +564,10 @@ export const MultimodalInput = memo(
     if (prevProps.isLoading !== nextProps.isLoading) {
       return false;
     }
-    if (prevProps.messages.length !== nextProps.messages.length) {
+    if (
+      prevProps.sendMessage !== nextProps.sendMessage ||
+      prevProps.messages.length !== nextProps.messages.length
+    ) {
       return false;
     }
 

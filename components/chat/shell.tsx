@@ -23,7 +23,7 @@ import { Artifact } from "./artifact";
 import { ChatHeader } from "./chat-header";
 import { DataStreamHandler } from "./data-stream-handler";
 import { Greeting } from "./greeting";
-import { getMessageAttachments, submitEditedMessage } from "./message-editor";
+import { getMessageAttachments } from "./message-editor";
 import { Messages } from "./messages";
 import type { MojoMood } from "./mojo";
 import { MultimodalInput } from "./multimodal-input";
@@ -35,6 +35,7 @@ import { emitWavePulse, useStudioFX } from "./vibe-fx";
 export function ChatShell() {
   const {
     chatId,
+    requestError,
     messages,
     setMessages,
     sendMessage,
@@ -174,22 +175,62 @@ export function ChatShell() {
     setInput("");
   }, [setInput]);
 
-  const handleSendEditedMessage = useCallback(async () => {
-    if (!editingMessage) {
+  // The SDK immediately replaces the visible branch, even if the server
+  // rejects the request before saving. Keep a snapshot until it accepts.
+  const pendingDraft = useRef<{
+    chatId: string;
+    messages: ChatMessage[];
+    input: string;
+    attachments: Attachment[];
+    editingMessage: ChatMessage | null;
+  } | null>(null);
+  const sendFromComposer = useCallback<typeof sendMessage>(
+    (message, options) => {
+      pendingDraft.current = {
+        attachments,
+        chatId,
+        editingMessage,
+        input:
+          input ||
+          message?.parts?.find((part) => part.type === "text")?.text ||
+          "",
+        messages,
+      };
+      setEditingMessage(null);
+      return sendMessage(message, options);
+    },
+    [chatId, messages, input, attachments, editingMessage, sendMessage]
+  );
+
+  useEffect(() => {
+    const draft = pendingDraft.current;
+    if (!draft || status === "submitted") {
+      return;
+    }
+    pendingDraft.current = null;
+    if (draft.chatId !== chatId || status !== "error" || !requestError) {
       return;
     }
 
-    const msg = editingMessage;
-    setEditingMessage(null);
-    await submitEditedMessage({
-      attachments,
-      message: msg,
-      regenerate,
-      setMessages,
-      text: input,
-    });
-    setInput("");
-  }, [attachments, editingMessage, input, regenerate, setInput, setMessages]);
+    setMessages(draft.messages);
+    // Do not overwrite a newer draft typed while the request was pending.
+    if (!input && !attachments.length && !editingMessage) {
+      setInput(draft.input);
+      setAttachments(draft.attachments);
+      if (requestError.surface !== "message") {
+        setEditingMessage(draft.editingMessage);
+      }
+    }
+  }, [
+    chatId,
+    requestError,
+    status,
+    input,
+    attachments,
+    editingMessage,
+    setInput,
+    setMessages,
+  ]);
 
   const handleActivateGateway = useCallback(() => {
     window.open(
@@ -234,6 +275,7 @@ export function ChatShell() {
                 messages={messages}
                 onEditMessage={handleEditMessage}
                 regenerate={regenerate}
+                requestError={requestError?.message}
                 selectedModelId={currentModelId}
                 setMessages={setMessages}
                 status={status}
@@ -261,9 +303,7 @@ export function ChatShell() {
                   onModelChange={setCurrentModelId}
                   onTypingPulse={handleTypingPulse}
                   selectedModelId={currentModelId}
-                  sendMessage={
-                    editingMessage ? handleSendEditedMessage : sendMessage
-                  }
+                  sendMessage={sendFromComposer}
                   setAttachments={setAttachments}
                   setInput={setInput}
                   setMessages={setMessages}
@@ -288,7 +328,7 @@ export function ChatShell() {
           regenerate={regenerate}
           selectedModelId={currentModelId}
           selectedVisibilityType={visibilityType}
-          sendMessage={sendMessage}
+          sendMessage={sendFromComposer}
           setAttachments={setAttachments}
           setInput={setInput}
           setMessages={setMessages}

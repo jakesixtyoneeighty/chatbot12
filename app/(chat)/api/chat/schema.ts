@@ -36,12 +36,17 @@ const toolApprovalMessageSchema = z.object({
 
 export const postRequestBodySchema = z
   .object({
+    edit: z.boolean().optional(),
     id: z.uuid(),
     message: userMessageSchema.optional(),
     messages: z.array(toolApprovalMessageSchema).optional(),
     selectedChatModel: z.string(),
     selectedVisibilityType: z.enum(["public", "private"]),
   })
-  .refine((body) => Boolean(body.message) !== Boolean(body.messages));
+  .refine(
+    (body) =>
+      Boolean(body.message) !== Boolean(body.messages) &&
+      (!body.edit || !!body.message)
+  );
 
 export type PostRequestBody = z.infer<typeof postRequestBodySchema>;

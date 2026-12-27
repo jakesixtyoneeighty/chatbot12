@@ -482,39 +482,67 @@ export async function getMessageById({ id }: { id: string }) {
   }
 }
 
-export async function deleteMessagesByChatIdAfterTimestamp({
+// Only prune the exact branch used to build this request. A stale edit must
+// never delete a newly added message or leave a partially rewritten thread.
+export async function replaceUserMessage({
   chatId,
-  timestamp,
+  userId,
+  id,
+  parts,
+  trailingIds,
 }: {
   chatId: string;
-  timestamp: Date;
+  userId: string;
+  id: string;
+  parts: DBMessage["parts"];
+  trailingIds: string[];
 }) {
   try {
-    const messagesToDelete = await db
-      .select({ id: message.id })
-      .from(message)
-      .where(
-        and(eq(message.chatId, chatId), gte(message.createdAt, timestamp))
-      );
+    await db.transaction(async (tx) => {
+      const [owned] = await tx
+        .select({ id: chat.id })
+        .from(chat)
+        .where(and(eq(chat.id, chatId), eq(chat.userId, userId)))
+        .for("update");
+      if (!owned) {
+        throw new ChatbotError("forbidden:chat");
+      }
 
-    const messageIds = messagesToDelete.map(
-      (currentMessage) => currentMessage.id
-    );
-
-    if (messageIds.length > 0) {
-      await db
-        .delete(vote)
+      const [updated] = await tx
+        .update(message)
+        .set({ parts })
         .where(
-          and(eq(vote.chatId, chatId), inArray(vote.messageId, messageIds))
-        );
-
-      return await db
-        .delete(message)
-        .where(
-          and(eq(message.chatId, chatId), inArray(message.id, messageIds))
-        );
-    }
+          and(
+            eq(message.id, id),
+            eq(message.chatId, chatId),
+            eq(message.role, "user")
+          )
+        )
+        .returning({ id: message.id });
+      if (!updated) {
+        throw new ChatbotError("not_found:message");
+      }
+      if (trailingIds.length) {
+        await tx
+          .delete(vote)
+          .where(
+            and(eq(vote.chatId, chatId), inArray(vote.messageId, trailingIds))
+          );
+        const removed = await tx
+          .delete(message)
+          .where(
+            and(eq(message.chatId, chatId), inArray(message.id, trailingIds))
+          )
+          .returning({ id: message.id });
+        if (removed.length !== trailingIds.length) {
+          throw new ChatbotError("not_found:message");
+        }
+      }
+    });
   } catch (error) {
+    if (error instanceof ChatbotError) {
+      throw error;
+    }
     throw new ChatbotError("bad_request:database", { cause: error });
   }
 }

@@ -31,6 +31,7 @@ import { fetcher, fetchWithErrorHandlers, generateUUID } from "@/lib/utils";
 type ActiveChatContextValue = {
   chatId: string;
   messages: ChatMessage[];
+  requestError: ChatbotError | undefined;
   setMessages: UseChatHelpers<ChatMessage>["setMessages"];
   sendMessage: UseChatHelpers<ChatMessage>["sendMessage"];
   status: UseChatHelpers<ChatMessage>["status"];
@@ -98,6 +99,7 @@ export function ActiveChatProvider({ children }: { children: ReactNode }) {
     : (chatData?.visibility ?? "private");
 
   const {
+    error: chatError,
     messages,
     setMessages,
     sendMessage,
@@ -149,23 +151,16 @@ export function ActiveChatProvider({ children }: { children: ReactNode }) {
       fetch: fetchWithErrorHandlers,
       prepareSendMessagesRequest(request) {
         const lastMessage = request.messages.at(-1);
-        const isToolApprovalContinuation =
-          lastMessage?.role !== "user" ||
-          request.messages.some((msg) =>
-            msg.parts?.some((part) => {
-              const { state } = part as { state?: string };
-              return (
-                state === "approval-responded" || state === "output-denied"
-              );
-            })
-          );
-
+        // An older approval must never turn a fresh user message into a tool continuation.
         return {
           body: {
             id: request.id,
-            ...(isToolApprovalContinuation
-              ? { messages: request.messages }
-              : { message: lastMessage }),
+            ...(lastMessage?.role === "user"
+              ? {
+                  edit: request.messageId === lastMessage.id,
+                  message: lastMessage,
+                }
+              : { messages: request.messages }),
             selectedChatModel: currentModelIdRef.current,
             selectedVisibilityType: visibility,
             ...request.body,
@@ -267,6 +262,10 @@ export function ActiveChatProvider({ children }: { children: ReactNode }) {
       isReadonly,
       messages,
       regenerate,
+      requestError:
+        chatError instanceof ChatbotError && chatError.statusCode < 500
+          ? chatError
+          : undefined,
       sendMessage,
       setCurrentModelId,
       setInput,
@@ -280,6 +279,7 @@ export function ActiveChatProvider({ children }: { children: ReactNode }) {
     }),
     [
       chatId,
+      chatError,
       messages,
       setMessages,
       sendMessage,

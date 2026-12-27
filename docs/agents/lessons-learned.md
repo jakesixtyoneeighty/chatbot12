@@ -1,5 +1,9 @@
 # Lessons Learned
 
+## Remix after an hourly limit
+
+After a 429, the AI SDK left an unsaved user turn visible. Remix tried to delete that turn and threw `Message not found`. Editing a saved turn could also erase later replies before the server rejected the replacement. [ChatShell](../../components/chat/shell.tsx) restores the thread and draft on a rejected request. Keep [the edit transaction](../../lib/db/queries.ts) after request checks and distinguish a rejection from a stream failure after the user turn was saved. [Regression tests](../../tests/e2e/message-edit.test.ts) cover both retries and stale edit targets.
+
 ## Private Blob uploads
 
 Image uploads failed when the old public upload handler required a read-write token but the connected private store supplied a store ID and OIDC. Use [presigned client uploads](../../app/(chat)/api/files/upload/route.ts) and [fresh read URLs](../../lib/ai/attachments.ts). Passing a private object URL directly to a model would require credentials it does not have. The [attachment regression tests](../../tests/e2e/attachments.test.ts) check that a signed URL reaches the mock model and that an image can be sent without appending an empty text part.

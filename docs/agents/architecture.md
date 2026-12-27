@@ -26,10 +26,14 @@ On each authorized message the [chat route](../../app/(chat)/api/chat/route.ts) 
 ## Representative Flow: Chat Request & Streaming
 
 1. Client submits a chat message to `POST` in `app/(chat)/api/chat/route.ts`.
-2. The route validates the request body (`app/(chat)/api/chat/schema.ts`), checks BotID (`checkBotId`), IP rate limits (`lib/ratelimit.ts`), and user session/entitlements (`auth()`).
+2. The route validates the request body (`app/(chat)/api/chat/schema.ts`), BotID and session. The [account limit](../../lib/ai/entitlements.ts) counts 100 saved user messages across chats in the preceding hour. In production, the [IP limit](../../lib/ratelimit.ts) allows 200 requests per hour when the IP is available and Redis is ready.
 3. [The chat route](../../app/(chat)/api/chat/route.ts) passes geolocation hints to [systemPrompt](../../lib/ai/prompts.ts), which adds the UTC date, search and citation guidance, and artifact rules to Mojo’s persona. [Model capabilities](../../lib/ai/models.ts) control reasoning display and image, file and video inputs. Every selectable model gets the same tools even if the metadata request fails.
 4. `streamText` sends [the shared tools](../../lib/ai/tools/basic.ts) and the session-bound document tools (`createDocument`, `editDocument`, `updateDocument`, `requestSuggestions`) to the selected model. Arithmetic and local time run on the server. Weather uses Open-Meteo. [Perplexity Search](https://vercel.com/ai-gateway/models/perplexity/search) runs through AI Gateway with the existing Gateway credentials and incurs search usage charges. Search defaults are five results and 3,500 total tokens.
 5. The chat route excludes [empty assistant turns](../../lib/ai/reply.ts) from model context and storage. It persists message parts via [the database queries](../../lib/db/queries.ts). [The message renderer](../../components/chat/message.tsx) displays tool progress and results, including [expandable web sources](../../components/chat/web-search.tsx) on streamed and reloaded messages.
+
+## Editing a turn
+
+For Remix, [the composer](../../components/chat/multimodal-input.tsx) passes the original user message ID to the AI SDK. [The transport](../../hooks/use-active-chat.tsx) marks the replacement as an edit. [The route](../../app/(chat)/api/chat/route.ts) checks ownership and the target, then builds model input from the earlier turns and the replacement. After attachment and input validation, [replaceUserMessage](../../lib/db/queries.ts) updates the original row and removes the later messages and their votes in one transaction. The new reply is saved when streaming finishes.
 
 ## Chat attachments
 

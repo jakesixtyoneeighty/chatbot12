@@ -40,6 +40,7 @@ import {
   getMessageCountByUserId,
   getMessagesByChatId,
   getUserProfile,
+  replaceUserMessage,
   saveChat,
   saveMessages,
   updateChatTitleById,
@@ -110,7 +111,7 @@ export async function POST(request: Request) {
       id: session.user.id,
     });
 
-    if (messageCount > entitlementsByUserType[userType].maxMessagesPerHour) {
+    if (messageCount >= entitlementsByUserType[userType].maxMessagesPerHour) {
       return new ChatbotError("rate_limit:chat").toResponse();
     }
 
@@ -125,6 +126,18 @@ export async function POST(request: Request) {
         return new ChatbotError("forbidden:chat").toResponse();
       }
       messagesFromDb = await getMessagesByChatId({ id });
+    }
+
+    let trailingIds: string[] = [];
+    if (requestBody.edit) {
+      const index = messagesFromDb.findIndex(
+        (m) => m.id === message?.id && m.role === "user"
+      );
+      if (index === -1) {
+        return new ChatbotError("not_found:message").toResponse();
+      }
+      trailingIds = messagesFromDb.slice(index + 1).map((m) => m.id);
+      messagesFromDb = messagesFromDb.slice(0, index);
     }
 
     let uiMessages: ChatMessage[];
@@ -176,6 +189,16 @@ export async function POST(request: Request) {
       }
     );
 
+    const [modelMessages, profile] = await Promise.all([
+      convertToModelMessages(modelInput),
+      getUserProfile(session.user.id).catch(() => {
+        console.warn(
+          "Profile unavailable. Continuing chat without personalization."
+        );
+        return {};
+      }),
+    ]);
+
     if (!chat && message?.role === "user") {
       await saveChat({
         id,
@@ -202,7 +225,15 @@ export async function POST(request: Request) {
       longitude,
     };
 
-    if (message?.role === "user") {
+    if (requestBody.edit && message) {
+      await replaceUserMessage({
+        chatId: id,
+        id: message.id,
+        parts: message.parts,
+        trailingIds,
+        userId: session.user.id,
+      });
+    } else if (message?.role === "user") {
       await saveMessages({
         messages: [
           {
@@ -218,16 +249,6 @@ export async function POST(request: Request) {
     }
 
     const modelConfig = chatModels.find((m) => m.id === chatModel);
-    const [modelMessages, profile] = await Promise.all([
-      convertToModelMessages(modelInput),
-      getUserProfile(session.user.id).catch(() => {
-        console.warn(
-          "Profile unavailable. Continuing chat without personalization."
-        );
-        return {};
-      }),
-    ]);
-
     const stream = createUIMessageStream({
       execute: async ({ writer: dataStream }) => {
         const modelName = modelConfig?.name ?? chatModel;

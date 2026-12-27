@@ -15,6 +15,7 @@
 - **E2E tests:** `tests/e2e/chat.test.ts` (Playwright) tests UI interactions using `data-testid` selectors (`multimodal-input`, `send-button`, `stop-button`, `suggested-actions`).
 - **Access tests:** Import `test` and `expect` from [the authenticated fixtures](../../tests/fixtures.ts) for workspace tests. Each worker registers a disposable account per spec file and reuses its browser state in isolated contexts to keep the hourly chat quota separate. Use plain Playwright for [signed-out flows](../../tests/e2e/auth.test.ts).
 - **Mock streams:** In Playwright mode [the provider](../../lib/ai/providers.ts) maps the curated model IDs to the chat fixture and uses a separate title fixture from [models.mock.ts](../../lib/ai/models.mock.ts). Check the expected reply text in [the chat API test](../../tests/e2e/api.test.ts) since the loading state also renders an assistant message.
+- For [Remix and retry tests](../../tests/e2e/message-edit.test.ts), reject one chat request and check both the composer and saved messages. The AI SDK updates the thread before the server accepts a request.
 
 ## Chat UI
 

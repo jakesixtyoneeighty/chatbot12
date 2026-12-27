@@ -11,6 +11,7 @@ import { PreviewMessage, ThinkingMessage } from "./message";
 type MessagesProps = {
   addToolApprovalResponse: UseChatHelpers<ChatMessage>["addToolApprovalResponse"];
   chatId: string;
+  requestError?: string;
   status: UseChatHelpers<ChatMessage>["status"];
   votes: Vote[] | undefined;
   messages: ChatMessage[];
@@ -26,6 +27,7 @@ function PureMessages({
   addToolApprovalResponse,
   chatId,
   status,
+  requestError,
   votes,
   messages,
   setMessages,
@@ -108,9 +110,10 @@ function PureMessages({
               className="rounded-xl bg-muted px-4 py-3 text-foreground text-sm"
               role="alert"
             >
-              {missingReply
-                ? "No reply came through. Please try sending your message again."
-                : "The reply was interrupted. Please try again."}
+              {requestError ??
+                (missingReply
+                  ? "No reply came through. Please try sending your message again."
+                  : "The reply was interrupted. Please try again.")}
             </p>
           )}
 

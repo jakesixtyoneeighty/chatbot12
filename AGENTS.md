@@ -25,6 +25,8 @@ Every selectable model must support tool calling. Keep the [shared tools](lib/ai
 
 On Vercel, [model routing](lib/ai/providers.ts) uses the deployment’s OIDC identity for chat and titles. Keep the [failure tests](tests/e2e/chat-failure.test.ts) passing when changing streaming. HTTP 200 alone does not establish that the model replied.
 
+Keep Remix in the [chat request](app/(chat)/api/chat/route.ts) so validation precedes any history changes. The [edit tests](tests/e2e/message-edit.test.ts) cover rejected sends, retries and saved history.
+
 ## Attachments
 
 Use a private Blob store with [the configured environment variables](.env.example). Keep [formats and limits](lib/attachments.ts) consistent from the picker to model input. Store stable app paths only. [Attachment tests](tests/e2e/attachments.test.ts) use local Blob and model fixtures.

@@ -1,7 +1,5 @@
 "use client";
 
-import type { UseChatHelpers } from "@ai-sdk/react";
-import { deleteTrailingMessages } from "@/app/(chat)/actions";
 import type { Attachment, ChatMessage } from "@/lib/types";
 
 export function getMessageAttachments(message: ChatMessage): Attachment[] {
@@ -27,35 +25,4 @@ export function getMessageParts(attachments: Attachment[], text: string) {
     parts.push({ text, type: "text" });
   }
   return parts;
-}
-
-export async function submitEditedMessage({
-  attachments,
-  message,
-  text,
-  setMessages,
-  regenerate,
-}: {
-  attachments: Attachment[];
-  message: ChatMessage;
-  text: string;
-  setMessages: UseChatHelpers<ChatMessage>["setMessages"];
-  regenerate: UseChatHelpers<ChatMessage>["regenerate"];
-}) {
-  const parts = getMessageParts(attachments, text);
-  if (!parts.length) {
-    return;
-  }
-  await deleteTrailingMessages({ id: message.id });
-
-  setMessages((messages) => {
-    const index = messages.findIndex((m) => m.id === message.id);
-    if (index === -1) {
-      return messages;
-    }
-
-    return [...messages.slice(0, index), { ...message, parts }];
-  });
-
-  regenerate();
 }

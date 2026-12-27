@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const profileLimits = {
-  bio: 500,
+  bio: 3500,
   goals: 200,
   interests: 160,
   location: 100,
